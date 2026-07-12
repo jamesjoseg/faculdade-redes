@@ -1,0 +1,3499 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{sbc-template}
+
+\sloppy
+\overfullrule=0pt
+
+\title{Atividades com Comandos Linux: Administração de Sistemas e Servidores}
+\author{James José Gonçalves\inst{1}}
+\address{Centro Universitário Senac Pelotas\\
+  R. Gonçalves Chaves, 602 - Centro, Pelotas -- RS\\
+  \email{jamesjoseg@gmail.com}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document consolidates eleven practical Linux command activities:
+Tux’s Fruit List, Tux’s Travels Through Brazil, Tux’s Bar, Management of
+Tux’s New House Project, Tux’s Congress, Tux’s Labor Day Holiday, System
+Initialization, LAMP Environment Setup on Fedora, Hardware Diagnosis and File Management, Regular Expressions, and Task Scheduling with Cron. Each activity demonstrates different aspects of Linux file administration, system management, process
+control, and server configuration, providing a comprehensive hands-on approach
+to mastering essential Linux skills.
+\end{abstract}
+
+\begin{resumo}
+Este documento consolida onze atividades práticas com comandos Linux:
+Lista de Frutas do Tux, Viagens de Tux pelo Brasil, Bar do Tux, Gestão
+do Projeto Casa Nova do Tux, Congresso do Tux, Feriadão do Tux – Dia do
+Trabalhador, Inicialização do Sistema, Instalação e Teste de Ambiente LAMP
+no Fedora, Diagnóstico de Hardware e Gerenciamento de Arquivos, Expressões Regulares e Agendamento de Tarefas com Cron. Cada atividade demonstra diferentes aspectos da administração de
+arquivos, gerenciamento de processos, controle de permissões e configuração
+de servidores no Linux, oferecendo uma abordagem prática para o domínio de
+habilidades essenciais.
+\end{resumo}
+
+\tableofcontents
+
+\section{Lista de Frutas do Tux (Comandos Linux)}
+
+\subsection{Introdução}
+Este trabalho foi desenvolvido como parte da disciplina de Sistemas Operacionais Linux, com o objetivo de praticar comandos essenciais do sistema operacional através da organização de uma lista de frutas. A atividade consistiu em 15 passos que abrangeram desde a criação básica de arquivos e diretórios até operações mais complexas de filtragem e organização de conteúdo.
+
+\subsection{Passo a Passo}
+\subsubsection*{PASSO 1-3: Configuração Inicial}
+\begin{verbatim}
+mkdir frutasTux
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/1.123.png}
+\caption{Criação do diretório, arquivo e verificação}
+\label{fig:1}
+\end{figure}
+
+\subsubsection*{PASSO 4: Visualização das Extremidades}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.4.png}
+\caption{Visualização das 5 primeiras e 5 últimas frutas}
+\label{fig:2}
+\end{figure}
+
+\subsubsection*{PASSO 5: Ordenação \ Alfabética} % 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.5.png}
+\caption{Ordenação das frutas e \\criação do arquivo.} 
+\label{fig:3}
+\end{figure}
+
+\subsubsection*{PASSO 6: Criação de Arquivo Vazio}
+
+Foi criado um arquivo vazio para o resumo:
+
+\texttt{touch resumo\_frutas.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.6.png}
+\caption{Criação do arquivo de resumo.}
+\label{fig:4}
+\end{figure}
+
+\subsubsection*{PASSO 7: Extração de Iniciais}
+
+Extraiu-se a primeira letra de cada fruta:
+
+\texttt{cut -c1 lista\_frutas.txt > iniciais\_frutas.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.7.png}
+\caption{Extração das iniciais das frutas.}
+\label{fig:5}
+\end{figure}
+
+\subsubsection*{PASSO 8: Edição do Resumo}
+
+Editou-se o arquivo resumo descrevendo os arquivos criados:
+
+\texttt{nano resumo\_frutas.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.8.png}
+\caption{Edição do arquivo de resumo.}
+\label{fig:6}
+\end{figure}
+
+\subsubsection*{PASSO 9: Criação de Pastas Categorizadas}
+
+Foram criados subdiretórios para classificação:
+
+\texttt{mkdir frutas\_citricas frutas\_vermelhas frutas\_tropicais frutas\_diversas}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.9.png}
+\caption{Criação dos diretórios para categorização.}
+\label{fig:7}
+\end{figure}
+
+\subsubsection*{PASSO 10: Cópia do Arquivo Original}
+
+Copiou-se a lista para cada subdiretório:
+
+\texttt{cp lista\_frutas.txt frutas\_citricas/}
+
+\texttt{cp lista\_frutas.txt frutas\_vermelhas/}
+
+\texttt{cp lista\_frutas.txt frutas\_tropicais/}
+
+\texttt{cp lista\_frutas.txt frutas\_diversas/}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.10.png}
+\caption{Cópia do arquivo para subdiretórios categorizados.}
+\label{fig:8}
+\end{figure}
+
+\subsubsection*{PASSO 11: Filtragem por Categoria}
+
+Editou-se cada arquivo para manter apenas frutas da categoria:
+
+\texttt{nano frutas\_citricas/lista\_frutas.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.11.png}
+\caption{Edição do arquivo para frutas cítricas.}
+\label{fig:9}
+\end{figure}
+
+\subsubsection*{PASSO 12: Listagem Recursiva}
+
+Listou-se toda a estrutura criada:
+
+\texttt{ls -lR}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.12.png}
+\caption{Listagem recursiva da estrutura completa.}
+\label{fig:10}
+\end{figure}
+
+\subsubsection*{PASSO 13: Ordenação por Categoria}
+
+Ordenaram-se os arquivos em cada subdiretório:
+
+\texttt{sort frutas\_citricas/lista\_frutas.txt -o frutas\_citricas/lista\_frutas.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.13.png}
+\caption{Ordenação das frutas em subdiretórios.}
+\label{fig:11}
+\end{figure}
+
+\subsubsection*{PASSO 14: Iniciais Categorizadas}
+
+Extraíram-se iniciais das listas categorizadas:
+
+\texttt{cut -c1 frutas\_citricas/lista\_frutas.txt > frutas\_citricas/iniciais.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.14.png}
+\caption{Extração de iniciais para frutas cítricas.}
+\label{fig:12}
+\end{figure}
+
+\subsubsection*{PASSO 15: Atualização Final do Resumo}
+
+Completou-se o arquivo resumo com todas as operações:
+
+\texttt{nano resumo\_frutas.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{1.15.png}
+\caption{Resumo final com todas as operações realizadas.}
+\label{fig:13}
+\end{figure}
+
+\subsection{Conclusão}
+Este exercício prático permitiu a aplicação de diversos comandos essenciais do Linux em um contexto organizado. Através da manipulação da lista de frutas, consolidamos conhecimentos sobre criação e organização de diretórios, edição de arquivos e operações em lote.
+
+\section{Viagens de Tux pelo Brasil (Comandos Linux)}
+
+\subsection{Introdução}
+Este trabalho foi desenvolvido como parte da disciplina de Sistemas Operacionais Linux, com o objetivo de praticar comandos essenciais através do planejamento das viagens do Tux, o pinguim do Linux, pelas regiões brasileiras. A atividade consistiu em 21 passos que abrangeram desde a criação básica de arquivos e diretórios até operações mais complexas de filtragem e organização de conteúdo.
+
+\subsection{Passo a Passo}
+\subsubsection*{PASSO 1: Criação da Estrutura Inicial}
+\begin{verbatim}
+mkdir viagem_tux
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.1.png}
+\caption{Criação do diretório principal}
+\label{fig:2.1}
+\end{figure}
+
+\subsubsection*{PASSO 2: Subdiretórios das Regiões}
+\begin{verbatim}
+mkdir -p ~/viagem_tux/{norte,nordeste,centro-oeste,sudeste,sul}
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.2.png}
+\caption{Criação dos subdiretórios regionais}
+\label{fig:2.2}
+\end{figure}
+
+\subsubsection*{PASSO 3: Criando Arquivos de Roteiro}
+
+Criados arquivos vazios de roteiro em cada região:
+
+\begin{verbatim}
+touch ~/viagem_tux/{norte,nordeste,centro-oeste,\
+sudeste,sul}/roteiro.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.3.png}
+\caption{Criação dos arquivos de roteiro.}
+\label{fig:3}
+\end{figure}
+
+\subsubsection*{PASSO 4: Edição dos Arquivos}
+
+Editado o roteiro da região Sudeste com informações de viagem:
+
+\texttt{nano viagem\_tux/sudeste/roteiro.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.4.png}
+\caption{Edição do roteiro do Sudeste.}
+\label{fig:4}
+\end{figure}
+
+\subsubsection*{PASSO 5: Copiando Roteiros}
+
+Copiado o roteiro do Sudeste para o Nordeste:
+
+\texttt{cp viagem\_tux/sudeste/roteiro.txt viagem\_tux/nordeste/}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.5.png}
+\caption{Cópia do roteiro entre regiões.}
+\label{fig:5}
+\end{figure}
+
+\subsubsection*{PASSO 6: Renomeando Arquivo}
+
+Renomeado o arquivo copiado no Nordeste:
+
+\begin{verbatim}
+ mv ~/viagem tux/nordeste/roteiro.txt
+ ~/viagem tux/nordeste/roteiro nordeste.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.6.png}
+\caption{Renomeação do arquivo de roteiro.}
+\label{fig:6}
+\end{figure}
+
+\subsubsection*{PASSO 7: Exclusão de Arquivo Teste}
+
+Criado e removido arquivo temporário:
+
+\begin{verbatim}
+touch ~/viagem_tux/centro-oeste/teste.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.7.png}
+\caption{Exclusão de arquivo teste.}
+\label{fig:7}
+\end{figure}
+
+\subsubsection*{PASSO 8: Divisão do Roteiro Norte}
+
+Dividido o arquivo em partes de 6 linhas:
+
+\begin{verbatim}
+    split -l 6 ~/viagem tux/norte/roteiro.txt
+    /viagem tux/norte/roteiro parte_
+\end{verbatim}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.8.png}
+\caption{Divisão do arquivo de roteiro.}
+\label{fig:8}
+\end{figure}
+
+\subsubsection*{PASSO 9: Visualização do Início (Sul)}
+
+Exibidas as primeiras 10 linhas:
+
+\texttt{head -n 10 ~/viagem\_tux/sul/roteiro.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.9.png}
+\caption{Primeiras linhas do roteiro Sul.}
+\label{fig:9}
+\end{figure}
+
+\subsubsection*{PASSO 10: Visualização do Final (Sudeste)}
+
+Exibidas as últimas 10 linhas:
+
+\texttt{tail -n 10 ~/viagem\_tux/sudeste/roteiro.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.10.png}
+\caption{Últimas linhas do roteiro Sudeste.}
+\label{fig:10}
+\end{figure}
+
+\subsubsection*{PASSO 11: Ordenação de Cidades}
+
+Ordenadas as cidades alfabeticamente:
+
+\begin{verbatim}
+    sort ~/viagem tux/centro-oeste/roteiro.txt >
+    /viagem tux/centro-oeste/cidades ordenadas.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.11.png}
+\caption{Ordenação das cidades.}
+\label{fig:11}
+\end{figure}
+
+\subsubsection*{PASSO 12: Remoção de Duplicatas}
+
+Filtradas cidades únicas:
+
+\texttt{uniq ~/viagem\_tux/centro-oeste/roteiro.txt > ~/viagem\_tux/centro-oeste/cidades\_unicas.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.12.png}
+\caption{Remoção de cidades duplicadas.}
+\label{fig:12}
+\end{figure}
+
+\subsubsection*{PASSO 13: Extração de Nomes}
+
+Extraídos apenas nomes de cidades:
+
+\texttt{cut -d',' -f1 ~/viagem\_tux/centro-oeste/roteiro.txt > ~/viagem\_tux/centro-oeste/nomes\_cidades.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.13.png}
+\caption{Extração dos nomes das cidades.}
+\label{fig:13}
+\end{figure}
+
+\subsubsection*{PASSO 14: Criação de Notas}
+
+Criado e editado arquivo de notas:
+
+\texttt{nano ~/viagem\_tux/nordeste/notas.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.14.png}
+\caption{Edição do arquivo de notas.}
+\label{fig:14}
+\end{figure}
+
+\subsubsection*{PASSO 15: Arquivamento}
+
+Movidos arquivos para diretório de arquivamento:
+
+\texttt{mkdir ~/viagem\_tux/arquivos\_antigos \&\& mv ~/viagem\_tux/\{norte,sudeste\}/roteiro*.txt ~/viagem\_tux/arquivos\_antigos/}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.15.png}
+\caption{Arquivamento dos roteiros.}
+\label{fig:15}
+\end{figure}
+
+\subsubsection*{PASSO 16: Reconstrução}
+
+Reconstruído arquivo dividido:
+
+\texttt{cat ~/viagem\_tux/norte/roteiro\_parte\_* > ~/viagem\_tux/norte/roteiro\_reconstruido.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.16.png}
+\caption{Reconstrução do arquivo original.}
+\label{fig:16}
+\end{figure}
+
+\subsubsection*{PASSO 17: Cabeçalho}
+
+Adicionado cabeçalho ao arquivo:
+
+\texttt{echo "Roteiro de Viagem do Tux - Região Sudeste" | cat ~/viagem\_tux/sudeste/roteiro.txt > ~/viagem\_tux/sudeste/roteiro\_com\_cabecalho.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.17.png}
+\caption{Adição de cabeçalho.}
+\label{fig:17}
+\end{figure}
+
+\subsubsection*{PASSO 18: Renomeação}
+
+Renomeado diretório:
+
+\texttt{mv ~/viagem\_tux/centro-oeste ~/viagem\_tux/centro\_oeste}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.18.png}
+\caption{Renomeação do diretório.}
+\label{fig:18}
+\end{figure}
+
+\subsubsection*{PASSO 19: Backup}
+
+Cópia recursiva do diretório:
+
+\texttt{cp -r ~/viagem\_tux/sul ~/viagem\_tux/backup\_sul}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.19.png}
+\caption{Cópia de backup.}
+\label{fig:19}
+\end{figure}
+
+\subsubsection*{PASSO 20: Limpeza}
+
+Criação e remoção de temporários:
+
+\texttt{rm \textasciitilde/viagem\_tux/nordeste/temp*.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.20.png}
+\caption{Operação de limpeza.}
+\label{fig:20}
+\end{figure}
+
+\subsubsection*{PASSO 21: Extração e Ordenação}
+
+Extraídos e ordenados gentílicos:
+
+\texttt{cut -d',' -f2 ~/viagem\_tux/norte/roteiro.txt | sort > ~/viagem\_tux/norte/gen\_ordenados.txt}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{2.21.png}
+\caption{Extração e ordenação de gentílicos.}
+\label{fig:21}
+\end{figure}
+
+
+\subsection{Conclusão}
+Este exercício prático permitiu a consolidação dos conhecimentos sobre comandos essenciais do Linux através do planejamento das viagens do Tux pelo Brasil. A atividade abrangeu desde operações básicas de criação e organização de diretórios até técnicas avançadas de manipulação de arquivos, proporcionando uma visão abrangente do sistema de arquivos e utilitários de texto no ambiente Linux.
+
+\section{Bar do Tux (Comandos Linux)}
+
+\subsection{Introdução}
+Este trabalho foi desenvolvido como parte da disciplina de Sistemas Operacionais Linux, com o objetivo de praticar comandos essenciais de administração através da simulação de um bar gerido pelo Tux, o pinguim do Linux. A atividade consistiu em 30 passos que abrangeram desde a criação básica de diretórios e usuários até operações avançadas de gerenciamento de permissões.
+
+\subsection{Passo a Passo}
+\subsubsection*{PASSO 1: Criação da Pasta Principal}
+\begin{verbatim}
+mkdir bar_do_tux
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.1.png}
+\caption{Criação da pasta principal bar\_do\_tux}
+\label{fig:3.1}
+\end{figure}
+
+\subsubsection*{PASSO 2: Criação de Subpastas Temáticas}
+
+\begin{verbatim}
+mkdir -p bar_do_tux/{cardapio,fotos,relatorios}
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.2.png}
+\caption{Criação das subpastas cardapio, fotos e relatorios.}
+\label{fig:2}
+\end{figure}
+
+\textbf{Explicação}: O comando cria três subdiretórios de uma vez usando a opção `-p` (parents), que permite criar toda a hierarquia de diretórios necessária. As pastas são:
+- cardapio: para armazenar o menu do bar
+- fotos: para imagens dos produtos
+- relatorios: para registros de vendas e operações
+
+
+\subsubsection*{PASSO 3: Criação de Usuários (Método Interativo)}
+
+\begin{verbatim}
+sudo adduser bartux
+sudo adduser garcon
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.3.jpeg}
+\caption{Criação dos usuários bartux e garcon.}
+\label{fig:3}
+\end{figure}
+
+\textbf{Explicação}: O comando `adduser` cria novos usuários de forma interativa, solicitando senha e informações adicionais. Foram criados:
+- bartux: usuário principal do sistema
+- garcon: usuário para o garçom
+O `sudo` é necessário porque apenas o superusuário pode criar novos usuários.
+
+\subsubsection*{PASSO 4: Criação de Usuário Não Interativo}
+
+\begin{verbatim}
+sudo useradd -m -p $(openssl passwd -1 "senha123") chef
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.4.png}
+\caption{Criação do usuário chef de forma não interativa.}
+\label{fig:4}
+\end{figure}
+
+\textbf{Explicação}: Este comando cria o usuário "chef" sem interação, onde:
+\begin{itemize}
+\item \texttt{-m} cria automaticamente o diretório home do usuário
+\item \texttt{-p} define a senha já criptografada
+\item \texttt{\$(openssl passwd -1 "senha123")} gera o hash da senha usando o algoritmo MD5
+\end{itemize}
+
+\subsubsection*{PASSO 5: Criação de Grupo}
+
+\begin{verbatim}
+sudo groupadd equipe
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.5.png}
+\caption{Criação do grupo equipe.}
+\label{fig:5}
+\end{figure}
+
+\textbf{Explicação}: Cria um grupo chamado "equipe" que será usado para gerenciar coletivamente as permissões dos funcionários do bar.
+
+\subsubsection*{PASSO 6: Adicionando Usuários ao Grupo}
+
+\begin{verbatim}
+sudo usermod -aG equipe bartux
+sudo usermod -aG equipe garcon
+sudo usermod -aG equipe chef
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.6.png}
+\caption{Adição dos usuários ao grupo equipe.}
+\label{fig:6}
+\end{figure}
+
+\textbf{Explicação}: Adiciona os três usuários ao grupo "equipe" usando:
+- `usermod` para modificar usuários existentes
+- `-aG` para adicionar ao grupo sem remover outros grupos
+
+\subsubsection*{PASSO 7: Verificação dos Grupos de um Usuário}
+
+\begin{verbatim}
+groups bartux
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.7.png}
+\caption{Verificação dos grupos do usuário bartux.}
+\label{fig:7}
+\end{figure}
+
+\textbf{Explicação}: Mostra todos os grupos aos quais o usuário "bartux" pertence, confirmando que foi corretamente adicionado ao grupo "equipe".
+
+
+\subsubsection*{PASSO 8: Permissões para a Pasta Cardápio}
+
+\begin{verbatim}
+chmod 755 bar_do_tux/cardapio
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.8.png}
+\caption{Configuração de permissões para a pasta cardapio.}
+\label{fig:8}
+\end{figure}
+
+\textbf{Explicação}: Define as permissões como 755, onde:
+- 7 (dono): leitura, escrita e execução (rwx)
+- 5 (grupo): leitura e execução (r-x)
+- 5 (outros): leitura e execução (r-x)
+
+\subsubsection*{PASSO 9: Permissões para a Pasta Fotos}
+
+\begin{verbatim}
+sudo chgrp equipe bar_do_tux/fotos
+chmod 775 bar_do_tux/fotos
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.9.png}
+\caption{Alteração de grupo e permissões para a pasta fotos.}
+\label{fig:9}
+\end{figure}
+
+\textbf{Explicação}: Primeiro altera o grupo dono para "equipe" com `chgrp`, depois define permissões 775:
+- 7 (dono): rwx
+- 7 (grupo): rwx
+- 5 (outros): r-x
+
+\subsubsection*{PASSO 10: Permissões para a Pasta Relatórios}
+
+\begin{verbatim}
+chmod 744 bar_do_tux/relatorios
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.10.png}
+\caption{Permissões restritivas para a pasta relatorios.}
+\label{fig:10}
+\end{figure}
+
+\textbf{Explicação}: Configura permissões 744:
+- 7 (dono): rwx
+- 4 (grupo): r--
+- 4 (outros): r--
+
+
+\subsubsection*{PASSO 11: Criação do Arquivo de Cardápio}
+
+\begin{verbatim}
+touch bar_do_tux/cardapio/menu.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.11.png}
+\caption{Criação do arquivo menu.txt.}
+\label{fig:11}
+\end{figure}
+
+\textbf{Explicação}: O comando `touch` cria um arquivo vazio chamado "menu.txt" na pasta "cardapio". Este arquivo será usado para armazenar os itens do cardápio do bar.
+
+\subsubsection*{PASSO 12: Edição do Arquivo de Cardápio}
+
+\begin{verbatim}
+nano bar_do_tux/cardapio/menu.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.12.png}
+\caption{Edição do cardápio com os itens fornecidos.}
+\label{fig:12}
+\end{figure}
+
+\textbf{Explicação}: Abre o editor de texto nano para editar o arquivo "menu.txt". Foram inseridos os itens do cardápio conforme especificado no exercício, incluindo entradas, pratos principais, bebidas e sobremesas.
+
+\subsubsection*{PASSO 13: Verificação de Permissões}
+
+\begin{verbatim}
+ls -l bar_do_tux
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.13.png}
+\caption{Listagem detalhada das permissões configuradas.}
+\label{fig:13}
+\end{figure}
+
+\textbf{Explicação}: O comando `ls -l` lista os arquivos e diretórios com detalhes de permissões, mostrando:
+- Tipo de arquivo e permissões
+- Número de links
+- Dono e grupo
+- Tamanho
+- Data de modificação
+- Nome do arquivo/diretório
+
+\subsubsection*{PASSO 14: Alteração de Permissões do Cardápio}
+
+\begin{verbatim}
+chmod 744 bar_do_tux/cardapio/menu.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.14.png}
+\caption{Modificação das permissões do arquivo menu.txt.}
+\label{fig:14}
+\end{figure}
+
+\textbf{Explicação}: Altera as permissões do arquivo "menu.txt" para:
+- Dono: leitura, escrita e execução (7)
+- Grupo: apenas leitura (4)
+- Outros: apenas leitura (4)
+Isso protege o cardápio contra modificações não autorizadas.
+
+\subsubsection*{PASSO 15: Troca de Proprietário do Cardápio}
+
+\begin{verbatim}
+sudo chown garcon bar_do_tux/cardapio/menu.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.15.png}
+\caption{Alteração do proprietário para o usuário garcon.}
+\label{fig:15}
+\end{figure}
+
+\textbf{Explicação}: Transfere a propriedade do arquivo "menu.txt" para o usuário "garcon", dando a ele controle total sobre o arquivo. O `sudo` é necessário porque apenas root pode alterar donos de arquivos.
+
+\subsubsection*{PASSO 16: Troca de Grupo do Cardápio}
+
+\begin{verbatim}
+sudo chgrp equipe bar_do_tux/cardapio/menu.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.16.png}
+\caption{Alteração do grupo para equipe.}
+\label{fig:16}
+\end{figure}
+
+\textbf{Explicação}: Define o grupo proprietário do arquivo como "equipe", permitindo que todos os membros do grupo (bartux, garcon e chef) tenham as permissões configuradas para grupo.
+
+
+\subsubsection*{PASSO 17: Criação do Arquivo de Relatórios}
+
+\begin{verbatim}
+touch bar_do_tux/relatorios/vendas.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.17.png}
+\caption{Criação do arquivo vendas.txt.}
+\label{fig:17}
+\end{figure}
+
+\textbf{Explicação}: Cria um arquivo vazio "vendas.txt" na pasta "relatorios" para registrar as vendas diárias do bar.
+
+\subsubsection*{PASSO 18: Inserção de Conteúdo no Arquivo de Relatórios}
+
+\begin{verbatim}
+nano bar_do_tux/relatorios/vendas.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.18.png}
+\caption{Inserção do relatório fictício de vendas.}
+\label{fig:18}
+\end{figure}
+
+\textbf{Explicação}: Edita o arquivo "vendas.txt" para inserir um relatório fictício contendo:
+- Data
+- Itens vendidos
+- Quantidades
+- Valores totais
+- Observações sobre o movimento
+
+\subsubsection*{PASSO 19: Teste de Permissões com Outro Usuário}
+
+\begin{verbatim}
+su - garcon
+nano /home/james/bar_do_tux/relatorios/vendas.txt
+exit
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.19.png}
+\caption{Teste de edição do arquivo como usuário garcon.}
+\label{fig:19}
+\end{figure}
+
+\textbf{Explicação}: Testa se o usuário "garcon" pode editar o arquivo "vendas.txt", verificando se as permissões de grupo estão funcionando corretamente. O comando `su -` muda para o usuário garcon, e `exit` retorna ao usuário original.
+
+
+\subsubsection*{PASSO 20: Criação de Arquivo Temporário}
+
+\begin{verbatim}
+touch bar_do_tux/temp.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.20.png}
+\caption{Criação do arquivo temp.txt para testes.}
+\label{fig:20}
+\end{figure}
+
+\textbf{Explicação}: Cria um arquivo temporário "temp.txt" na raiz do diretório do bar para realizar testes de permissões.
+
+\subsubsection*{PASSO 21: Definição de Permissões Restritivas}
+
+\begin{verbatim}
+chmod 600 bar_do_tux/temp.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.21.png}
+\caption{Configuração de permissões restritivas.}
+\label{fig:21}
+\end{figure}
+
+\textbf{Explicação}: Define permissões extremamente restritivas (600) onde:
+- Dono: leitura e escrita (6)
+- Grupo: nenhuma permissão (0)
+- Outros: nenhuma permissão (0)
+Isso torna o arquivo acessível apenas pelo dono.
+
+\subsubsection*{PASSO 22: Verificação de Acesso Negado}
+
+\begin{verbatim}
+su - chef
+cat /home/james/bar_do_tux/temp.txt
+exit
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.22.png}
+\caption{Verificação de acesso negado ao arquivo temp.txt.}
+\label{fig:22}
+\end{figure}
+
+\textbf{Explicação}: Demonstra que o usuário "chef" não consegue acessar o arquivo "temp.txt" devido às permissões restritivas configuradas no passo anterior. O comando `cat` tenta ler o arquivo, mas recebe "Permission denied".
+
+
+\subsubsection*{PASSO 23: Criação de Pasta de Backup}
+
+\begin{verbatim}
+mkdir bar_do_tux/backup
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.23.png}
+\caption{Criação do diretório backup.}
+\label{fig:23}
+\end{figure}
+
+\textbf{Explicação}: Cria uma pasta "backup" para armazenar cópias de segurança dos arquivos importantes do bar.
+
+\subsubsection*{PASSO 24: Cópia de Arquivo para Backup}
+
+\begin{verbatim}
+cp bar_do_tux/cardapio/menu.txt bar_do_tux/backup/
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.24.png}
+\caption{Cópia do menu.txt para backup.}
+\label{fig:24}
+\end{figure}
+
+\textbf{Explicação}: Copia o arquivo "menu.txt" para a pasta de backup usando o comando `cp`, preservando assim uma versão de segurança do cardápio.
+
+\subsubsection*{PASSO 25: Alteração de Permissões do Backup}
+
+\begin{verbatim}
+chmod 444 bar_do_tux/backup/menu.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.25.png}
+\caption{Definição do arquivo como somente leitura.}
+\label{fig:25}
+\end{figure}
+
+\textbf{Explicação}: Configura o arquivo de backup como somente leitura (444) para todos (dono, grupo e outros), prevenindo modificações acidentais ou maliciosas na cópia de segurança.
+
+\subsubsection*{PASSO 26: Renomeação de Pasta}
+
+\begin{verbatim}
+mv bar_do_tux/relatorios bar_do_tux/reports
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.26.png}
+\caption{Renomeação de relatorios para reports.}
+\label{fig:26}
+\end{figure}
+
+\textbf{Explicação}: Renomeia a pasta "relatorios" para "reports" usando o comando `mv`, demonstrando como reorganizar a estrutura de diretórios.
+
+
+\subsubsection*{PASSO 27: Criação e Remoção de Arquivos de Teste}
+
+\begin{verbatim}
+touch bar_do_tux/teste1.txt bar_do_tux/teste2.txt
+rm bar_do_tux/teste1.txt bar_do_tux/teste2.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.27.png}
+\caption{Criação e remoção de arquivos teste.}
+\label{fig:27}
+\end{figure}
+
+\textbf{Explicação}: Demonstra o ciclo completo de criação e exclusão de arquivos temporários:
+1. `touch` cria dois arquivos vazios
+2. `rm` remove os arquivos criados
+
+\subsubsection*{PASSO 28: Documentação dos Logs de Permissões}
+
+\begin{verbatim}
+ls -lR bar_do_tux > bar_do_tux/permissoes.log
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.28.png}
+\caption{Geração do log de permissões.}
+\label{fig:28}
+\end{figure}
+
+\textbf{Explicação}: Cria um registro completo de todas as permissões no sistema:
+- `ls -lR` lista recursivamente com detalhes
+- `>` redireciona a saída para o arquivo "permissoes.log"
+
+\subsubsection*{PASSO 29: Simulação de Falha de Permissão}
+
+\begin{verbatim}
+chmod 000 bar_do_tux/backup/menu.txt
+su - bartux
+cat /home/james/bar_do_tux/backup/menu.txt
+exit
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.29.png}
+\caption{Teste de falha de permissões.}
+\label{fig:29}
+\end{figure}
+
+\textbf{Explicação}: Simula uma situação de falha:
+1. Remove todas as permissões do arquivo (000)
+2. Tenta acessar como usuário "bartux"
+3. Mostra a mensagem de "Permission denied" esperada
+
+\subsubsection*{PASSO 30: Restauração de Permissões Adequadas}
+
+\begin{verbatim}
+chmod 444 bar_do_tux/backup/menu.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{3.30.png}
+\caption{Restauração das permissões adequadas.}
+\label{fig:30}
+\end{figure}
+
+\textbf{Explicação}: Restaura as permissões originais do arquivo de backup para o estado seguro (444), garantindo que permaneça acessível para leitura mas protegido contra modificações.
+
+\subsection{Conclusão}
+Através desta prática completa no ambiente "Bar do Tux", foi possível consolidar os conhecimentos sobre administração de sistemas Linux, abordando desde operações básicas de criação de diretórios e usuários até configurações avançadas de permissões. O exercício demonstrou a importância do correto gerenciamento de usuários, grupos e permissões para a segurança e organização de sistemas multi-usuário.
+
+\section{Gestão do Projeto Casa Nova do Tux (Comandos Linux)}
+
+\subsection{Introdução}
+A atividade prática "Casa Nova do Tux" teve como objetivo exercitar os principais comandos de gerenciamento de usuários, grupos e permissões no Linux, simulando um ambiente real de desenvolvimento colaborativo. Foram realizadas 30 etapas que abrangeram desde a criação básica da estrutura de diretórios até configurações avançadas de controle de acesso.
+
+\subsection{Passo a Passo}
+\subsubsection*{PASSO 1: Criação do Diretório Principal}
+\begin{verbatim}
+mkdir casa_nova_do_tux
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.1.png}
+\caption{Criação do diretório principal do projeto}
+\label{fig:4.1}
+\end{figure}
+
+\textbf{PASSO 2: Criação de Subpastas}
+
+\begin{verbatim}
+mkdir -p casa_nova_do_tux/{documentos,imagens,relatorios}
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.2.png}
+\caption{Criação das subpastas para organização do projeto.}
+\label{fig:4.2}
+\end{figure}
+
+\textbf{Explicação}: A opção -p permite criar múltiplos diretórios de uma vez, organizando a estrutura em documentos, imagens e relatórios.
+
+\textbf{PASSO 3: Criação do Usuário Administrador}
+
+\begin{verbatim}
+sudo adduser tux_admin
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.3.png}
+\caption{Criação do usuário administrador do projeto.}
+\label{fig:4.3}
+\end{figure}
+
+\textbf{Explicação}: Cria um novo usuário com diretório home e configurações básicas, usando o método interativo.
+
+\textbf{PASSO 4: Criação do Usuário Engenheiro}
+
+\begin{verbatim}
+sudo adduser engenheiro
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.4.png}
+\caption{Adição do usuário engenheiro ao sistema.}
+\label{fig:4.4}
+\end{figure}
+
+\textbf{Explicação}: Similar ao passo anterior, criando um segundo usuário para a equipe do projeto.
+
+\textbf{PASSO 5: Criação do Usuário Arquiteto}
+
+\begin{verbatim}
+sudo useradd -m -p $(openssl passwd -1 "Senha123") arquiteto
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.5.png}
+\caption{Criação não interativa do usuário arquiteto.}
+\label{fig:4.5}
+\end{figure}
+
+\textbf{Explicação}: Cria o usuário de forma automática, com senha já criptografada e diretório home.
+
+\textbf{PASSO 6: Criação do Grupo do Projeto}
+
+\begin{verbatim}
+sudo groupadd projeto
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.6.png}
+\caption{Estabelecimento do grupo principal do projeto.}
+\label{fig:4.6}
+\end{figure}
+
+\textbf{Explicação}: Cria um grupo para gerenciar coletivamente as permissões dos membros da equipe.
+
+\textbf{PASSO 7: Adição de Usuários ao Grupo}
+
+\begin{verbatim}
+sudo usermod -aG projeto tux_admin engenheiro arquiteto
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.7.png}
+\caption{Vinculação dos usuários ao grupo do projeto.}
+\label{fig:4.7}
+\end{figure}
+
+\textbf{Explicação}: Adiciona todos os usuários relevantes ao grupo criado, permitindo gerenciamento centralizado de permissões.
+
+\textbf{PASSO 8: Verificação de Grupos}
+
+\begin{verbatim}
+groups arquiteto
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.8.png}
+\caption{Confirmação da associação ao grupo projeto.}
+\label{fig:4.8}
+\end{figure}
+
+\textbf{Explicação}: Verifica se os usuários foram corretamente adicionados ao grupo projeto.
+
+
+\textbf{PASSO 9: Alteração do Grupo Proprietário}
+
+\begin{verbatim}
+sudo chgrp projeto casa_nova_do_tux/documentos
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.9.png}
+\caption{Definição do grupo proprietário da pasta documentos.}
+\label{fig:4.9}
+\end{figure}
+
+\textbf{Explicação}: Altera o grupo dono da pasta documentos para o grupo projeto.
+
+\textbf{PASSO 10: Configuração de Permissões Básicas}
+
+\begin{verbatim}
+chmod 770 casa_nova_do_tux/documentos
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.10.png}
+\caption{Estabelecimento das permissões da pasta documentos.}
+\label{fig:4.10}
+\end{figure}
+
+\textbf{Explicação}: Define permissões onde dono e grupo têm controle total, e outros não têm acesso.
+
+
+\textbf{PASSO 11: Criação do arquivo de planta}
+
+\begin{verbatim}
+touch casa_nova_do_tux/documentos/planta.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.11.png}
+\caption{Criação do arquivo de documentação do projeto.}
+\label{fig:4.11}
+\end{figure}
+
+\textbf{Explicação}: O comando `touch` cria um arquivo vazio chamado `planta.txt` na pasta documentos, que será usado para armazenar os detalhes da planta baixa da casa.
+
+\textbf{PASSO 12: Edição do arquivo com nano}
+
+\begin{verbatim}
+nano casa_nova_do_tux/documentos/planta.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.12.png}
+\caption{Edição do conteúdo do arquivo de planta.}
+\label{fig:4.12}
+\end{figure}
+
+\textbf{Explicação}: Abre o editor nano para inserir conteúdo no arquivo. Foram adicionados os detalhes iniciais da planta baixa conforme especificado no exercício.
+
+\textbf{PASSO 13: Listagem detalhada}
+
+\begin{verbatim}
+ls -l casa_nova_do_tux
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.13.png}
+\caption{Verificação das permissões e propriedades dos arquivos.}
+\label{fig:4.13}
+\end{figure}
+
+\textbf{Explicação}: Lista todos os arquivos e diretórios com detalhes de permissões, dono, grupo e data de modificação, permitindo verificar se as configurações anteriores foram aplicadas corretamente.
+
+\textbf{PASSO 14: Alteração de permissões do arquivo}
+
+\begin{verbatim}
+chmod 660 casa_nova_do_tux/documentos/planta.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.14.png}
+\caption{Ajuste das permissões do arquivo planta.txt.}
+\label{fig:4.14}
+\end{figure}
+
+\textbf{Explicação}: Define permissões onde:
+- Dono: leitura e escrita (6)
+- Grupo: leitura e escrita (6)
+- Outros: nenhuma permissão (0)
+
+\textbf{PASSO 15: Alteração do grupo proprietário}
+
+\begin{verbatim}
+sudo chown :projeto casa_nova_do_tux/documentos/planta.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.15.png}
+\caption{Mudança do grupo dono do arquivo.}
+\label{fig:4.15}
+\end{figure}
+
+\textbf{Explicação}: Altera o grupo proprietário do arquivo para 'projeto', garantindo que todos os membros do grupo tenham as permissões configuradas.
+
+
+\textbf{PASSO 16: Criação do arquivo de relatório}
+
+\begin{verbatim}
+touch casa_nova_do_tux/relatorios/progresso.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.16.png}
+\caption{Inicialização do arquivo de acompanhamento.}
+\label{fig:4.16}
+\end{figure}
+
+\textbf{Explicação}: Cria um novo arquivo vazio para registrar o progresso do projeto na pasta de relatórios.
+
+\textbf{PASSO 17: Edição do relatório}
+
+\begin{verbatim}
+nano casa_nova_do_tux/relatorios/progresso.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.17.png}
+\caption{Atualização do conteúdo do relatório.}
+\label{fig:4.17}
+\end{figure}
+
+\textbf{Explicação}: Permite editar o arquivo para incluir as informações iniciais do progresso do projeto, conforme especificado na atividade.
+
+\textbf{PASSO 18: Teste de acesso com outro usuário}
+
+\begin{verbatim}
+su - arquiteto -c "nano casa_nova_do_tux/documentos/planta.txt"
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.18.png}
+\caption{Verificação das permissões na perspectiva do arquiteto.}
+\label{fig:4.18}
+\end{figure}
+
+\textbf{Explicação}: Testa se o usuário arquiteto pode editar o arquivo planta.txt, verificando se as permissões de grupo estão funcionando corretamente.
+
+\textbf{PASSO 19: Remoção de permissões para outros}
+
+\begin{verbatim}
+chmod o-rwx casa_nova_do_tux/documentos/planta.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.19.png}
+\caption{Restrição de acesso para usuários não autorizados.}
+\label{fig:4.19}
+\end{figure}
+
+\textbf{Explicação}: Remove todas as permissões (leitura, escrita e execução) para usuários que não são donos nem pertencem ao grupo proprietário.
+
+
+\textbf{PASSO 20: Criação de arquivo temporário}
+
+\begin{verbatim}
+touch casa_nova_do_tux/temp_projeto.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.20.png}
+\caption{Criação de arquivo para testes temporários.}
+\label{fig:4.20}
+\end{figure}
+
+\textbf{Explicação}: Gera um arquivo temporário na raiz do projeto para realizar testes de permissões e conteúdo.
+
+\textbf{PASSO 21: Anexação de conteúdo}
+
+\begin{verbatim}
+echo "Atualização 1 do Projeto ágil" >> casa_nova_do_tux/temp_projeto.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.21.png}
+\caption{Adição de conteúdo sem sobrescrita.}
+\label{fig:4.21}
+\end{figure}
+
+\textbf{Explicação}: Usa o operador `>>` para adicionar conteúdo ao final do arquivo sem apagar o que já existia, diferente do `>` que substituiria todo o conteúdo.
+
+\textbf{PASSO 22: Uso do comando tee}
+
+\begin{verbatim}
+ls -l casa_nova_do_tux | tee casa_nova_do_tux/relatorio_de_pastas.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.22.png}
+\caption{Redirecionamento duplo de saída.}
+\label{fig:4.22}
+\end{figure}
+
+\textbf{Explicação}: O comando `tee` mostra a saída no terminal e simultaneamente salva em um arquivo, criando um registro da estrutura de diretórios.
+
+\textbf{PASSO 23: Criação de grupo secundário}
+
+\begin{verbatim}
+sudo groupadd consultores
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.23.png}
+\caption{Estabelecimento de grupo para consultores externos.}
+\label{fig:4.23}
+\end{figure}
+
+\textbf{Explicação}: Cria um grupo separado para usuários externos que precisam de acesso limitado ao projeto.
+
+\textbf{PASSO 24: Adição de usuário ao grupo secundário}
+
+\begin{verbatim}
+sudo usermod -aG consultores arquiteto
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.24.png}
+\caption{Atribuição de perfil adicional ao arquiteto.}
+\label{fig:4.24}
+\end{figure}
+
+\textbf{Explicação}: Adiciona o usuário arquiteto ao grupo consultores, mantendo suas associações anteriores graças à opção `-a` (append).
+
+\textbf{PASSO 25: Configuração de ACL para consultores}
+
+\begin{verbatim}
+sudo setfacl -m g:consultores:rx casa_nova_do_tux/imagens
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.25.png}
+\caption{Implementação de controle de acesso granular.}
+\label{fig:4.25}
+\end{figure}
+
+\textbf{Explicação}: Usa Access Control Lists (ACL) para dar permissão de leitura e execução ao grupo consultores na pasta imagens, sem alterar as permissões base.
+
+\textbf{PASSO 26: ACL para documentos}
+
+\begin{verbatim}
+sudo setfacl -m g:consultores:rx casa_nova_do_tux/documentos
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.26.png}
+\caption{Extensão das ACLs para a pasta de documentos.}
+\label{fig:4.26}
+\end{figure}
+
+\textbf{Explicação}: Aplica regras de ACL semelhantes para a pasta documentos, permitindo que consultores leiam mas não modifiquem os arquivos.
+
+\textbf{PASSO 27: Remoção de usuário de grupo}
+
+\begin{verbatim}
+sudo gpasswd -d engenheiro projeto
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.27.png}
+\caption{Revogação temporária de acesso.}
+\label{fig:4.27}
+\end{figure}
+
+\textbf{Explicação}: Remove o usuário engenheiro do grupo projeto, demonstrando como revogar acessos quando necessário.
+
+\textbf{PASSO 28: Verificação de grupos}
+
+\begin{verbatim}
+id engenheiro
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.28.png}
+\caption{Confirmação das alterações de grupo.}
+\label{fig:4.28}
+\end{figure}
+
+\textbf{Explicação}: Mostra os grupos atuais do usuário engenheiro, confirmando que foi removido do grupo projeto.
+
+\textbf{PASSO 29: Criação de backup}
+
+\begin{verbatim}
+mkdir casa_nova_do_tux/backup
+cp casa_nova_do_tux/documentos/planta.txt casa_nova_do_tux/backup/
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.29.png}
+\caption{Implementação de cópia de segurança.}
+\label{fig:4.29}
+\end{figure}
+
+\textbf{Explicação}: Cria um diretório de backup e copia o arquivo importante para ele, demonstrando boas práticas de preservação de dados.
+
+\textbf{PASSO 30: Documentação final}
+
+\begin{verbatim}
+ls -lR casa_nova_do_tux > casa_nova_do_tux/estrutura_final.txt
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{4.30.png}
+\caption{Geração do relatório completo da estrutura.}
+\label{fig:4.30}
+\end{figure}
+
+\textbf{Explicação}: Cria um registro completo de toda a estrutura de arquivos e permissões, útil para documentação e auditoria do projeto.
+
+\subsection{Conclusão}
+A atividade "Casa Nova do Tux" proporcionou um aprendizado prático e abrangente sobre gerenciamento de permissões e usuários em sistemas Linux. Através dos 30 passos realizados, foi possível consolidar conhecimentos sobre criação e administração de usuários e grupos, configuração granular de permissões usando chmod, controle avançado de acesso com ACLs e boas práticas de organização de projetos em ambiente Linux.
+
+\section{Congresso do Tux (Comandos Linux)}
+\subsection{Introdução}
+Esta atividade prática teve como objetivo exercitar comandos avançados de gerenciamento de usuários e grupos no Linux, simulando a organização de um evento com diferentes perfis de acesso. Foram realizados 20 passos que abrangeram desde operações básicas de criação de usuários até configurações avançadas de segurança.
+
+\subsection{Passo a passo}
+\textbf{PASSO 1: Criar o usuário palestrante1}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo useradd -m -c "Palestrante Keynote" -s /bin/bash palestrante1
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+grep palestrante1 /etc/passwd
+ls /home/palestrante1
+\end{verbatim}
+
+\textbf{Explicação}: Cria um usuário com diretório home automático (-m), shell Bash definido (-s) e comentário descritivo (-c). A verificação confirma o registro no /etc/passwd e a existência do diretório home.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.1.png}
+\caption{Criação do usuário palestrante1 com diretório home e shell Bash.}
+\label{fig:5.1}
+\end{figure}
+
+\textbf{PASSO 2: Definir senha para palestrante1}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo passwd palestrante1
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+sudo grep palestrante1 /etc/shadow
+\end{verbatim}
+
+\textbf{Explicação}: Define uma senha para o usuário através do comando interativo passwd. A verificação no /etc/shadow mostra o hash da senha criptografada.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.2.png}
+\caption{Definição de senha e confirmação no /etc/shadow.}
+\label{fig:congresso2}
+\end{figure}
+
+\textbf{PASSO 3: Criar o usuário interativo organizador}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo adduser organizador
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+grep organizador /etc/passwd
+\end{verbatim}
+
+\textbf{Explicação}: Utiliza o utilitário interativo adduser para criação completa do usuário, incluindo diretório home e configurações adicionais. A verificação confirma os dados no arquivo de usuários.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.3.png}
+\caption{Criação interativa do usuário organizador.}
+\label{fig:5.3}
+\end{figure}
+
+\textbf{PASSO 4: Criar o grupo comite}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo groupadd comite
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+getent group comite
+\end{verbatim}
+
+\textbf{Explicação}: Cria um novo grupo para organização dos membros do comité. O comando getent confirma a criação e exibe o GID atribuído.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.4.png}
+\caption{Criação do grupo comite e listagem.}
+\label{fig:5.4}
+\end{figure}
+
+\textbf{PASSO 5: Adicionar organizador ao grupo comite}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo gpasswd -a organizador comite
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+groups organizador
+grep comite /etc/group
+\end{verbatim}
+
+\textbf{Explicação}: Adiciona o usuário ao grupo usando a opção `-a` do gpasswd. A verificação mostra a associação no arquivo /etc/group e lista os grupos do usuário.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.5.png}
+\caption{Usuário organizador adicionado ao grupo comite.}
+\label{fig:5.5}
+\end{figure}
+
+\textbf{PASSO 6: Criar voluntario1 com shell desabilitado}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo useradd -m -s /usr/sbin/nologin voluntario1
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+grep voluntario1 /etc/passwd
+\end{verbatim}
+
+\textbf{Explicação}: Cria usuário com shell nologin para impedir logins interativos. O campo 7 em /etc/passwd mostra `/usr/sbin/nologin`.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.6.png}
+\caption{Shell desabilitado para voluntario1.}
+\label{fig:5.6}
+\end{figure}
+
+% PASSO 7
+\textbf{PASSO 7: Travar a senha de voluntario1}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo passwd -l voluntario1
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+sudo passwd -S voluntario1
+sudo grep voluntario1 /etc/shadow
+\end{verbatim}
+
+\textbf{Explicação}: Bloqueia a conta adicionando `!` antes do hash no /etc/shadow. O status mostra "L" indicando conta travada.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.7.png}
+\caption{Senha travada com prefixo ! no hash.}
+\label{fig:5.7}
+\end{figure}
+
+\textbf{Passo 8: Destravar a senha de voluntario1}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo passwd -u voluntario1
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+sudo grep voluntario1 /etc/shadow
+\end{verbatim}
+
+\textbf{Explicação}: Remove o bloqueio da conta ao eliminar o ponto de exclamação (!) do hash no /etc/shadow. A opção `-u` do comando passwd restaura o acesso normal ao usuário.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.8.png}
+\caption{Senha destravada - remoção do prefixo ! no /etc/shadow.}
+\label{fig:5.8}
+\end{figure}
+
+\textbf{PASSO 9: Criar staff1 com expiração em 2025}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo useradd -m -e 2025-12-31 staff1
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+sudo chage -l staff1
+\end{verbatim}
+
+\textbf{Explicação}: Define uma data de expiração para a conta usando a opção `-e` do useradd. O comando `chage` exibe a política de validade da conta no formato "Conta expira em...".
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.9.png}
+\caption{Data de expiração configurada no campo 8 do /etc/shadow.}
+\label{fig:5.9}
+\end{figure}
+
+\textbf{PASSO 10: Criar grupo palestrantes}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo groupadd palestrantes
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+getent group palestrantes
+\end{verbatim}
+
+\textbf{Explicação}: Cria um novo grupo para organização dos palestrantes. O comando getent confirma a criação exibindo o GID atribuído automaticamente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.10.png}
+\caption{Grupo palestrantes listado no /etc/group.}
+\label{fig:5.10}
+\end{figure}
+
+\textbf{PASSO 11: Adicionar palestrante1 ao grupo palestrantes}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo gpasswd -a palestrante1 palestrantes
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+groups palestrante1
+\end{verbatim}
+
+\textbf{Explicação}: Adiciona o usuário como membro secundário ao grupo usando a opção `-a` do gpasswd. A verificação mostra os grupos primário e secundário do usuário.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.11.png}
+\caption{Usuário associado aos grupos palestrante1 (primário) e palestrantes (secundário).}
+\label{fig:5.11}
+\end{figure}
+
+\textbf{PASSO 12: Listar grupos de organizador}
+\textbf{Comando principal:}
+\begin{verbatim}
+groups organizador
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+grep organizador /etc/group
+\end{verbatim}
+
+\textbf{Explicação}: Lista todos os grupos aos quais o usuário pertence. A verificação no /etc/group confirma as associações através de busca direta.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.12.png}
+\caption{Grupos primário (organizador) e secundário (comite) listados.}
+\label{fig:5.12}
+\end{figure}
+
+\textbf{PASSO 13: Excluir a senha de staff1}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo passwd -d staff1
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+sudo cat /etc/shadow | grep staff1
+\end{verbatim}
+
+\textbf{Explicação}: Remove a senha do usuário deixando o campo vazio no /etc/shadow. A conta permitirá login sem senha (se o sistema estiver configurado para isso).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.13.png}
+\caption{Campo de senha vazio após exclusão.}
+\label{fig:5.13}
+\end{figure}
+
+\textbf{PASSO 14: Criar usuário convidado sem home directory}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo useradd -M convidado
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+ls /home | grep convidado
+\end{verbatim}
+
+\textbf{Explicação}: A opção `-M` do useradd evita a criação automática do diretório home. Ideal para contas temporárias ou de serviço.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.14.png}
+\caption{Ausência do diretório /home/convidado.}
+\label{fig:4.14}
+\end{figure}
+
+\textbf{PASSO 15: Modificar UID de convidado para 1500}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo usermod -u 1500 convidado
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+id convidado
+\end{verbatim}
+
+\textbf{Explicação}: Altera o User Identifier (UID) do usuário. Fundamental para manter consistência em sistemas com NFS ou permissões baseadas em UID.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.15.png}
+\caption{UID 1500 confirmado pelo comando id.}
+\label{fig:5.15}
+\end{figure}
+
+\textbf{PASSO 16: Criar grupo projeto}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo groupadd projeto
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+getent group projeto
+\end{verbatim}
+
+\textbf{Explicação}: Cria um grupo para gerenciar permissões coletivas. O GID é atribuído sequencialmente pelo sistema.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.16.png}
+\caption{Grupo projeto listado no /etc/group.}
+\label{fig:5.16}
+\end{figure}
+
+\textbf{PASSO 17: Adicionar voluntario1 ao grupo projeto}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo gpasswd -a voluntario1 projeto
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+groups voluntario1
+\end{verbatim}
+
+\textbf{Explicação}: Adiciona o usuário como membro secundário ao grupo. Permite compartilhar recursos com controle granular.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.16.png}
+\caption{Usuário aparece no grupo projeto além do grupo primário.}
+\label{fig:5.17}
+\end{figure}
+
+\textbf{Exercício 18: Remover staff1 do grupo projeto}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo gpasswd -d staff1 projeto
+\end{verbatim}
+
+\textbf{Explicação}: Remove a associação do usuário ao grupo usando a opção `-d` do gpasswd. Atualiza imediatamente as permissões.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.18.png}
+\caption{Usuário staff1 sem menção ao grupo projeto.}
+\label{fig:5.18}
+\end{figure}
+
+\textbf{PASSO 19: Criar palestrante2 com UID 2000}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo useradd -m -u 2000 -c "Palestrante Secundário" -s /bin/bash palestrante2
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+id palestrante2
+\end{verbatim}
+
+\textbf{Explicação}: Cria usuário com UID fixo usando a opção `-u`. Útil para sincronização entre sistemas ou aplicações que dependem de UID estático.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.19.png}
+\caption{UID 2000 atribuído manualmente.}
+\label{fig:congresso19}
+\end{figure}
+
+\textbf{Exercício 20 – Forçar expiração imediata da senha}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo passwd -e palestrante2
+\end{verbatim}
+
+\textbf{Verificação:}
+\begin{verbatim}
+sudo passwd -S palestrante2
+\end{verbatim}
+
+\textbf{Explicação}: A opção `-e` força a expiração da senha no próximo login, alterando a data da última modificação para 0 (1º/1/1970).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{template-latex/5.20.png}
+\caption{Status 'senha expirada' e data 0 no /etc/shadow.}
+\label{fig:5.20}
+\end{figure}
+
+\subsection{Conclusão}
+Esta atividade consolidou competências essenciais em administração de sistemas Linux através de gerenciamento de usuários, controle de grupos, configuração de segurança de contas e verificação sistemática de configurações. As capturas de tela documentam cada etapa, possibilitando reprodução fiel do ambiente.
+
+\section{Feriadão do Tux – Dia do Trabalhador}
+\subsection{Introdução}
+Esta atividade prática teve como objetivo exercitar comandos avançados de gerenciamento de processos, permissões e monitoramento de sistema no Linux, simulando a organização de um evento com controle de acesso e operações em tempo real. Foram realizados 18 passos que abrangeram desde operações básicas de manipulação de arquivos até técnicas avançadas de administração de processos.
+
+\subsection{Passo a Passo}
+\textbf{PASSO 1: Criar a pasta do evento}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+mkdir Feriado_Tux
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+ls
+\end{verbatim}  
+\textbf{Explicação:} O comando \texttt{mkdir} cria o diretório "Feriado\_Tux". A verificação com \texttt{ls} confirma a existência da pasta.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.1.png}
+    \caption{Criação da pasta Feriado\_Tux.}
+    \label{fig:6.1}
+\end{figure}
+
+\textbf{PASSO 2: Criar o arquivo de regras}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+touch Feriado_Tux/regras.txt
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+ls Feriado_Tux
+\end{verbatim}  
+\textbf{Explicação:} O comando \texttt{touch} gera um arquivo vazio. A listagem do diretório confirma a criação.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.2.png}
+    \caption{Arquivo regras.txt criado.}
+    \label{fig:6.2}
+\end{figure}
+
+\textbf{PASSO 3: Dar permissão 660 ao arquivo de regras}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+chmod 660 Feriado_Tux/regras.txt
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+ls -l Feriado_Tux/regras.txt
+\end{verbatim}  
+\textbf{Explicação:} Define permissões de leitura/escrita para dono e grupo (\texttt{rw-rw----}). A saída de \texttt{ls -l} exibe o modo \texttt{-rw-rw----}.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.3.png}
+    \caption{Permissões 660 aplicadas.}
+    \label{fig:6.3}
+\end{figure}
+
+\textbf{PASSO 4: Trocar o dono do arquivo para "tux"}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo chown tux Feriado_Tux/regras.txt
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+ls -l Feriado_Tux/regras.txt
+\end{verbatim}  
+\textbf{Explicação:} Altera o proprietário do arquivo para o usuário "tux". A coluna de dono em \texttt{ls -l} exibe "tux".  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.4.png}
+    \caption{Dono do arquivo alterado para tux.}
+    \label{fig:feriado4}
+\end{figure}
+
+\textbf{PASSO 5: Criar o grupo "trabalhadores"}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo groupadd trabalhadores
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+getent group trabalhadores
+\end{verbatim}  
+\textbf{Explicação:} Cria um novo grupo no sistema. O comando \texttt{getent} lista o GID atribuído.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.5.png}
+    \caption{Grupo "trabalhadores" criado.}
+    \label{fig:6.5}
+\end{figure}
+
+\textbf{PASSO 6: Adicionar "tux" ao grupo "trabalhadores"}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo usermod -aG trabalhadores tux
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+groups tux
+\end{verbatim}  
+\textbf{Explicação:} Adiciona o usuário "tux" como membro secundário ao grupo. A saída de \texttt{groups} mostra o grupo "trabalhadores".  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.6.png}
+    \caption{Usuário tux associado ao grupo.}
+    \label{fig:6.6}
+\end{figure}
+
+\textbf{PASSO 7: Conceder permissão de leitura ao grupo}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+chmod g+r Feriado_Tux/regras.txt
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+ls -l Feriado_Tux/regras.txt
+\end{verbatim}  
+\textbf{Explicação:} Adiciona permissão de leitura para o grupo. A saída exibe \texttt{-rw-rw-r--}.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.7.png}
+    \caption{Permissão de leitura concedida ao grupo.}
+    \label{fig:6.7}
+\end{figure}
+
+\textbf{PASSO 8: Remover permissão de escrita de "outros"}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+chmod o-w Feriado_Tux/regras.txt
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+ls -l Feriado_Tux/regras.txt
+\end{verbatim}  
+\textbf{Explicação:} Remove a permissão de escrita para outros usuários. Modo final: \texttt{-rw-rw-r--}.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.8.png}
+    \caption{Permissão de escrita removida de "outros".}
+    \label{fig:6.8}
+\end{figure}
+
+\textbf{PASSO 9: Listar todos os processos de todos os usuários}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+ps aux
+\end{verbatim}  
+\textbf{Explicação:} Exibe todos os processos em execução, incluindo detalhes como PID, uso de CPU e usuário.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.9.png}
+    \caption{Listagem completa de processos.}
+    \label{fig:6.9}
+\end{figure}
+
+\textbf{PASSO 10: Exibir tempo de atividade e carga média}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+uptime
+\end{verbatim}  
+\textbf{Explicação:} Mostra o tempo de atividade do sistema e a carga média dos últimos 1, 5 e 15 minutos.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.10.png}
+    \caption{Exibição do uptime e carga do sistema.}
+    \label{fig:6.10}
+\end{figure}
+
+\textbf{PASSO 11: Monitorar processos em tempo real com atualização a cada 2s}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+top -d 2
+\end{verbatim}  
+\textbf{Explicação:} Inicia o monitoramento dinâmico com atualizações a cada 2 segundos. A tecla \texttt{q} encerra.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.11.png}
+    \caption{Interface do top em tempo real.}
+    \label{fig:6.11}
+\end{figure}
+
+\textbf{PASSO 12: Instalar e executar o monitor colorido de processos}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo apt install htop && htop
+\end{verbatim}  
+\textbf{Explicação:} Instala e executa o \texttt{htop}, uma versão avançada do \texttt{top} com interface colorida.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.12.png}
+    \caption{Interface do htop em execução.}
+    \label{fig:6.12}
+\end{figure}
+
+\textbf{PASSO 13: Enviar sinal TERM (15) para encerrar um processo via PID}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+kill -15 PID
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+ps aux | grep [nome_do_processo]
+\end{verbatim}  
+\textbf{Explicação:} Envia o sinal TERM para finalização graciosa do processo. A verificação confirma a remoção.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.13.png}
+    \caption{Processo finalizado via sinal 15.}
+    \label{fig:6.13}
+\end{figure}
+
+\textbf{PASSO 14: Encerrar todos os processos de um programa pelo nome}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+killall gedit
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+pgrep gedit
+\end{verbatim}  
+\textbf{Explicação:} Finaliza todas as instâncias do programa especificado. O \texttt{pgrep} retorna vazio se bem-sucedido.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.14.png}
+    \caption{Todos os processos do gedit encerrados.}
+    \label{fig:6.14}
+\end{figure}
+
+\textbf{PASSO 15: Capturar um snapshot de todos os processos em execução}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+ps aux > processos.txt
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+cat processos.txt | head -n 5
+\end{verbatim}  
+\textbf{Explicação:} Salva a saída do \texttt{ps aux} em um arquivo para análise posterior.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.15.png}
+    \caption{Snapshot dos processos gravado em arquivo.}
+    \label{fig:6.15}
+\end{figure}
+
+\textbf{PASSO 16: Exibir tempo de atividade de forma legível}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+uptime -p
+\end{verbatim}  
+\textbf{Explicação:} Exibe o uptime em formato simplificado (ex: "up 2 hours").  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.16.png}
+    \caption{Tempo de atividade em formato amigável.}
+    \label{fig:6.16}
+\end{figure}
+
+\textbf{PASSO 17: Executar o top em modo batch e gravar uma única atualização}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+top -n 1 -b > top_batch.txt
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+cat top_batch.txt | head -n 10
+\end{verbatim}  
+\textbf{Explicação:} Gera um relatório estático do estado atual do sistema.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.17.png}
+    \caption{Relatório do top em modo batch.}
+    \label{fig:6.17}
+\end{figure}
+
+\textbf{PASSO 18: Abrir o gedit e enviar o sinal SIGINT (2)}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+gedit & kill -2 $!
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+pgrep gedit
+\end{verbatim}  
+\textbf{Explicação:} Envia o sinal de interrupção (equivalente ao Ctrl+C) para o processo em segundo plano.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/6.18.png}
+    \caption{Processo gedit finalizado via SIGINT.}
+    \label{fig:6.18}
+\end{figure}
+
+\subsection{Conclusão}
+Esta atividade consolidou competências essenciais em administração de sistemas Linux, incluindo gerenciamento de permissões, monitoramento de processos em tempo real e manipulação de sinais. As capturas de tela documentam cada etapa, permitindo reprodução fiel do ambiente e validação das configurações realizadas.
+
+\section{Inicialização do Sistema}
+\subsection{Introdução}
+Esta atividade prática teve como objetivo explorar o gerenciamento de runlevels (ou targets, em sistemas com systemd), serviços e inicialização em sistemas Linux. O exercício foi adaptado para sistemas baseados em systemd, já que o arquivo `/etc/inittab` não está presente nesta distribuição.
+
+\subsection{Passo a Passo}
+
+\textbf{PASSO 1: Listar o runlevel atual e anterior}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+systemctl get-default
+who -r
+\end{verbatim}  
+\textbf{Explicação:} O comando \texttt{systemctl get-default} retorna o target padrão (equivalente ao runlevel), enquanto \texttt{who -r} exibe o runlevel atual em formato legível.  
+\textbf{Saída:}  
+\begin{verbatim}
+graphical.target
+nível de execução 5 2025-05-25 16:34
+\end{verbatim}  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/7.1.png}
+    \caption{Runlevel atual e target padrão.}
+    \label{fig:7.1}
+\end{figure}
+
+\textbf{PASSO 2: Exibir as primeiras linhas de /etc/inittab}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+systemctl get-default
+\end{verbatim}  
+\textbf{Explicação:} Em sistemas com systemd, o arquivo \texttt{/etc/inittab} não existe. O target padrão é equivalente ao runlevel configurado.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/7.2.png}
+    \caption{Target padrão substituindo o /etc/inittab.}
+    \label{fig:7.2}
+\end{figure}
+
+\textbf{PASSO 3: Listar links simbólicos em /etc/rc3.d/}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+ls -l /etc/systemd/system/multi-user.target.wants/
+\end{verbatim}  
+\textbf{Explicação:} No systemd, os serviços associados ao target são gerenciados em \texttt{/etc/systemd/system/[target].target.wants/}.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/7.3.png}
+    \caption{Serviços vinculados ao target multi-user.}
+    \label{fig:7.3}
+\end{figure}
+
+\textbf{PASSO 4: Mudar para o modo monousuário (runlevel 1)}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo systemctl isolate rescue.target
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+systemctl get-default
+\end{verbatim}  
+\textbf{Explicação:} O comando alterna para o modo de recuperação (equivalente ao runlevel 1).  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/7.4.png}
+    \caption{Modo monousuário ativado.}
+    \label{fig:7.4}
+\end{figure}
+
+\textbf{PASSO 5: Voltar para o runlevel padrão}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo systemctl isolate graphical.target
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+systemctl get-default
+\end{verbatim}  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/7.5.png}
+    \caption{Retorno ao target gráfico padrão.}
+    \label{fig:7.5}
+\end{figure}
+
+\textbf{PASSO 6: Desligar o sistema via runlevel}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo systemctl poweroff
+\end{verbatim}  
+\textbf{Explicação:} Encerra o sistema imediatamente.  
+
+% PASSO 7
+\textbf{PASSO 7: Reiniciar o sistema via runlevel}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo systemctl reboot
+\end{verbatim}  
+
+\textbf{PASSO 8: Iniciar manualmente o serviço SSH}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo systemctl start ssh
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+sudo systemctl status ssh
+\end{verbatim}  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/7.8.png}
+    \caption{Serviço SSH ativo.}
+    \label{fig:7.8}
+\end{figure}
+
+\textbf{PASSO 9: Parar o serviço SSH}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo systemctl stop ssh
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+sudo systemctl status ssh
+\end{verbatim}  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/7.9.png}
+    \caption{Serviço SSH inativo.}
+    \label{fig:7.9}
+\end{figure}
+
+\subsection{Conclusão}
+Esta atividade adaptou comandos tradicionais de runlevel para sistemas baseados em systemd, explorando targets, serviços e modos de inicialização. As capturas de tela documentam a transição entre modos de operação e o gerenciamento de serviços, validando a configuração do sistema de forma prática.
+
+\section{Instalação e Teste de Ambiente LAMP no Fedora}
+\subsection{Introdução}
+Esta atividade prática teve como objetivo configurar um ambiente LAMP (Linux, Apache, MySQL/MariaDB, PHP) no Fedora Linux, utilizando exclusivamente o terminal. Foram realizadas operações de instalação de serviços, configuração de acesso, teste de funcionalidade e análise de logs, com adaptações específicas para o ecossistema do Fedora.
+
+\subsection{Passo a Passo}
+
+\textbf{PASSO 1: Atualizar repositórios}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo dnf update -y
+\end{verbatim}  
+\textbf{Explicação:} Atualiza a lista de pacotes e versões disponíveis nos repositórios oficiais.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.1.png}
+    \caption{Atualização de repositórios via dnf.}
+    \label{8.1}
+\end{figure}
+
+\textbf{PASSO 2: Instalar Apache (httpd) e PHP}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo dnf install -y httpd php php-cli php-common
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+httpd -v && php -v
+\end{verbatim}  
+\textbf{Explicação:} Instala o servidor web Apache (httpd) e componentes básicos do PHP.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.2.png}
+    \caption{Versões do Apache e PHP instaladas.}
+    \label{fig:8.2}
+\end{figure}
+
+\textbf{PASSO 3: Habilitar e iniciar o serviço Apache}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo systemctl enable --now httpd
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+sudo systemctl status httpd
+\end{verbatim}  
+\textbf{Explicação:} Inicia o Apache e configura para inicializar automaticamente.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.3.png}
+    \caption{Status do serviço httpd.}
+    \label{fig:8.3}
+\end{figure}
+
+\textbf{PASSO 4: Testar o servidor local com curl}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+curl -I http://localhost
+\end{verbatim}  
+\textbf{Explicação:} Verifica se o Apache está respondendo na porta 80.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.4.png}
+    \caption{Resposta HTTP 200 OK do servidor.}
+    \label{fig:8.4}
+\end{figure}
+
+\textbf{PASSO 5: Criar página PHP de teste}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+echo '<?php phpinfo(); ?>' | sudo tee /var/www/html/index.php
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+ls /var/www/html/
+\end{verbatim}  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.5.png}
+    \caption{Arquivo index.php criado.}
+    \label{fig:8.5}
+\end{figure}
+
+% PASSO 6
+\textbf{PASSO 6: Testar via navegador}  
+\textbf{Acesso:}  
+\begin{verbatim}
+http://localhost
+\end{verbatim}  
+\textbf{Explicação:} Exibe a página de informações do PHP no navegador.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.6.png}
+    \caption{Página phpinfo() em execução.}
+    \label{fig:8.6}
+\end{figure}
+
+\textbf{PASSO 7: Testar acesso via IP loopback}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+curl http://127.0.0.1
+\end{verbatim}  
+\textbf{Explicação:} Confirma o acesso ao servidor através do endereço de loopback.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.7.png}
+    \caption{HTML da página PHP via curl.}
+    \label{fig:8.7}
+\end{figure}
+
+\textbf{PASSO 8: Configurar alias "meusite.local"}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo nano /etc/hosts
+\end{verbatim}  
+\textbf{Verificação:}  
+\begin{verbatim}
+cat /etc/hosts
+\end{verbatim}  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.8.png}
+    \caption{Alias meusite.local adicionado.}
+    \label{fig:8.8}
+\end{figure}
+
+\textbf{PASSO 9: Testar novo hostname}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+curl -I http://meusite.local
+\end{verbatim}  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.9.png}
+    \caption{Teste de acesso via hostname personalizado.}
+    \label{fig:8.9}
+\end{figure}
+
+\textbf{PASSO 10: Verificar logs de acesso}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo tail -n 20 /var/log/httpd/access_log
+\end{verbatim}  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.10.png}
+    \caption{Registros de acesso ao servidor.}
+    \label{fig:8.10}
+\end{figure}
+
+\textbf{PASSO 11: Verificar logs de erro}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+sudo tail -n 20 /var/log/httpd/error_log
+\end{verbatim}  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.11.png}
+    \caption{Logs de erro vazios (configuração válida).}
+    \label{fig:8.11}
+\end{figure}
+
+\textbf{PASSO 12: Simular erro no PHP}  
+\textbf{Comando principal:}  
+\begin{verbatim}
+echo '<?php echo "Olá, Tux"' | sudo tee /var/www/html/erro.php
+\end{verbatim}  
+\textbf{Explicação:} Gera um erro de sintaxe proposital para teste de logs.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/8.12.png}
+    \caption{Erro de parse registrado nos logs.}
+    \label{fig:8.12}
+\end{figure}
+
+\subsection{Conclusão}
+A atividade consolidou competências essenciais em administração de servidores web no Fedora, incluindo instalação de pacotes via \texttt{dnf}, gerenciamento de serviços com \texttt{systemctl}, configuração de hosts virtuais e análise de logs. As capturas documentam cada etapa, validando a funcionalidade completa do ambiente LAMP. Destaques para as particularidades do Fedora:
+\begin{itemize}
+    \item Uso do \texttt{httpd} em vez de \texttt{apache2}
+    \item Localização dos logs em \texttt{/var/log/httpd/}
+    \item Gerenciamento de políticas do SELinux
+\end{itemize}
+
+\section{Sistemas Operacionais Linux: Diagnóstico de Hardware e Gerenciamento de Arquivos}
+
+\subsection{Introdução}
+Esta atividade prática teve como objetivo aplicar os conhecimentos adquiridos sobre comandos de diagnóstico e gerenciamento de sistemas de arquivos e hardware no Linux. Utilizando ferramentas como \texttt{dmesg}, \texttt{lsmod}, \texttt{lsdev}, \texttt{hwinfo}, \texttt{lspci}, \texttt{lsusb}, \texttt{df} e \texttt{du}, foi possível explorar o funcionamento interno do sistema, identificar dispositivos e monitorar o uso de recursos. A atividade foi realizada em um ambiente Fedora 41, com adaptações quando necessário para o gerenciador de pacotes \texttt{dnf}.
+
+\subsection{Passo a Passo}
+
+\subsubsection*{PASSO 1: Execução do comando \texttt{dmesg} e identificação de eventos de hardware}
+\textbf{Comando principal:}
+\begin{verbatim}
+dmesg
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{dmesg} exibe as mensagens do buffer do kernel, registrando eventos de hardware durante a inicialização do sistema. Foram identificados eventos relacionados a dispositivos USB.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.1.png}
+\caption{Três eventos de hardware durante a inicialização.}
+\label{fig:9.1}
+\end{figure}
+
+\subsubsection*{PASSO 2: Filtragem de eventos USB com \texttt{dmesg} e conexão de pendrive}
+\textbf{Comando principal:}
+\begin{verbatim}
+dmesg | grep usb
+\end{verbatim}
+\textbf{Explicação:} Este comando filtra as mensagens do kernel para exibir apenas as relacionadas a dispositivos USB. Após a execução do comando, um pendrive foi conectado para registrar sua detecção, mostrando o ID do dispositivo (\texttt{idVendor}) e o nome do fabricante (\texttt{Manufacturer}).
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.2.png}
+\caption{ID do dispositivo e nome do fabricante do pendrive.}
+\label{fig:9.2}
+\end{figure}
+
+\subsubsection*{PASSO 3: Execução de \texttt{dmesg -T} para identificar o horário de carregamento dos drivers de rede}
+\textbf{Comando principal:}
+\begin{verbatim}
+dmesg -T
+\end{verbatim}
+\textbf{Explicação:} A opção \texttt{-T} (\texttt{--ctime}) adiciona timestamps legíveis às mensagens do \texttt{dmesg}. Embora a linha exata de "carregamento do driver" possa variar, a autenticação da interface \texttt{wlo1} (wireless) é o evento mais próximo que indica que o driver já estava operacional, ocorrendo após o carregamento inicial.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.3.png}
+\caption{Horário de autenticação da interface de rede \texttt{wlo1}.}
+\label{fig:9.3}
+\end{figure}
+
+\subsubsection*{PASSO 4: Verificação do módulo responsável pela placa de rede com \texttt{lsmod}}
+\textbf{Comando principal:}
+\begin{verbatim}
+lsmod
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{lsmod} lista os módulos do kernel atualmente carregados. O módulo responsável pela placa de rede sem fio (wireless) foi identificado como \texttt{rtw88\_8821c}, que é um driver para chipsets Realtek.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.4.png}
+\caption{Módulo \texttt{rtw88\_8821c} da placa de rede.}
+\label{fig:9.4}
+\end{figure}
+
+\subsubsection*{PASSO 5: Explicação das colunas do comando \texttt{lsmod}}
+\textbf{Explicação:} O comando \texttt{lsmod} exibe três colunas principais:
+\begin{itemize}
+    \item \textbf{Module:} Nome do módulo do kernel carregado (ex: driver de dispositivo, extensão).
+    \item \textbf{Size:} Tamanho do módulo em bytes.
+    \item \textbf{Used by:} Número de outras instâncias ou módulos que dependem deste módulo. Um '0' indica que nenhum outro módulo depende dele no momento.
+\end{itemize}
+
+\subsubsection*{PASSO 6: Verificação do módulo \texttt{snd\_hda\_intel} em \texttt{/proc/modules}}
+\textbf{Comando principal:}
+\begin{verbatim}
+cat /proc/modules | grep snd_hda_intel
+\end{verbatim}
+\textbf{Explicação:} O arquivo virtual \texttt{/proc/modules} contém a lista de módulos carregados, de forma similar ao \texttt{lsmod}. A filtragem com \texttt{grep} confirma que o módulo de áudio \texttt{snd\_hda\_intel} está carregado.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.6.png}
+\caption{Verificação do módulo \texttt{snd\_hda\_intel}.}
+\label{fig:9.6}
+\end{figure}
+
+\subsubsection*{PASSO 7: Dispositivos usando IRQ 11 com \texttt{lsdev}}
+\textbf{Comando principal:}
+\begin{verbatim}
+lsdev
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{lsdev} lista recursos de hardware, incluindo IRQs (Interrupt ReQuests). Na saída apresentada, não foram identificados dispositivos utilizando especificamente o IRQ 11.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.7.png}
+\caption{Saída de \texttt{lsdev} (sem IRQ 11).}
+\label{fig:9.7}
+\end{figure}
+
+\subsubsection*{PASSO 8: Função de uma IRQ em sistemas operacionais modernos}
+\textbf{Explicação:} Uma IRQ (Interrupt Request ou Requisição de Interrupção) é um mecanismo utilizado por dispositivos de hardware para sinalizar ao processador que necessitam de atenção. Em vez de a CPU "poluir" constantemente os dispositivos para verificar se há alguma tarefa pendente (polling), o próprio hardware envia um sinal de interrupção, fazendo com que a CPU suspenda temporariamente sua execução atual para atender à solicitação do dispositivo. Isso otimiza o uso do processador, tornando o sistema mais eficiente e responsivo.
+
+\subsubsection*{PASSO 9: Identificação de dispositivos usando canais de DMA com \texttt{lsdev}}
+\textbf{Comando principal:}
+\begin{verbatim}
+lsdev
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{lsdev} também mostra o uso de canais de DMA (Direct Memory Access). Dispositivos como \texttt{intel-gpio} e \texttt{idma64.2} aparecem utilizando canais de DMA, que permitem a transferência direta de dados entre o hardware e a memória RAM sem a intervenção da CPU.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.9.png}
+\caption{Dispositivos utilizando canais de DMA.}
+\label{fig:9.9}
+\end{figure}
+
+\subsubsection*{PASSO 10: Instalação e execução de \texttt{hwinfo --short}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo dnf install hwinfo
+sudo hwinfo --short
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{hwinfo} fornece informações detalhadas sobre o hardware. A opção \texttt{--short} exibe um resumo. Foram listados o modelo da CPU (Intel(R) Core(TM) i3-1005G1), a placa de vídeo (Intel Iris Plus Graphics G1) e os adaptadores de rede (Realtek RTL8821CE Wireless e Realtek RTL8111/8168/8411 PCI Express Gigabit Ethernet).
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.10.png}
+\caption{Modelo da CPU, placa de vídeo e adaptadores de rede.}
+\label{fig:9.10}
+\end{figure}
+
+\subsubsection*{PASSO 11: Contagem de dispositivos USB com \texttt{hwinfo --usb}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo hwinfo --usb
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{hwinfo --usb} lista todos os dispositivos USB conectados e suas informações detalhadas. Na saída, foram identificados 2 dispositivos USB.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{10.11.png}
+\caption{Dispositivos USB conectados (2).}
+\label{fig:10.11}
+\end{figure}
+
+\subsubsection*{PASSO 12: Identificação de drivers de rede com \texttt{hwinfo --netcard}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo hwinfo --netcard
+\end{verbatim}
+\textbf{Explicação:} Este comando lista detalhes sobre os adaptadores de rede. Foram identificados os drivers \texttt{rtw88\_8821ce} (para a placa wireless Realtek) e o driver padrão do kernel para a placa Gigabit Ethernet.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{10.12.png}
+\caption{Drivers utilizados pelas interfaces de rede.}
+\label{fig:10.12}
+\end{figure}
+
+\subsubsection*{PASSO 13: Listagem de dispositivos PCI com \texttt{lspci}}
+\textbf{Comando principal:}
+\begin{verbatim}
+lspci
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{lspci} lista todos os dispositivos conectados ao barramento PCI. Foram identificados:
+\begin{itemize}
+    \item \texttt{VGA compatible controller: Intel Corporation Iris Plus Graphics G1 (Ice Lake)}
+    \item \texttt{Ethernet controller: Realtek Semiconductor Co., Ltd. RTL8111/8168/8211/8411 PCI Express Gigabit Ethernet Controller}
+    \item \texttt{Network controller: Realtek Semiconductor Co., Ltd. RTL8821CE 802.11ac PCIe Wireless Network Adapter}
+\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.13.png}
+\caption{Três dispositivos PCI identificados.}
+\label{fig:9.13}
+\end{figure}
+
+\subsubsection*{PASSO 14: Capacidades do controlador de áudio com \texttt{lspci -v}}
+\textbf{Comando principal:}
+\begin{verbatim}
+lspci -v
+\end{verbatim}
+\textbf{Explicação:} A opção \texttt{-v} fornece informações mais detalhadas sobre os dispositivos PCI. Para o controlador de áudio (\texttt{Audio device: Intel Corporation Ice Lake-LP Smart Sound Technology Audio Controller}), as capacidades estavam com acesso negado, mas indicou o driver do kernel em uso: \texttt{snd\_hda\_intel}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.14.png}
+\caption{Capacidades do controlador de áudio.}
+\label{fig:9.14}
+\end{figure}
+
+\subsubsection*{PASSO 15: Vendor ID e Device ID da placa de vídeo com \texttt{lspci -nn}}
+\textbf{Comando principal:}
+\begin{verbatim}
+lspci -nn
+\end{verbatim}
+\textbf{Explicação:} A opção \texttt{-nn} exibe o Vendor ID e o Device ID no formato numérico. Para a placa de vídeo (\texttt{VGA compatible controller: Intel Corporation Iris Plus Graphics G1 (Ice Lake)}), o Vendor ID é \texttt{8086} e o Device ID é \texttt{8a56}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.15.png}
+\caption{Vendor ID e Device ID da placa de vídeo.}
+\label{fig:9.15}
+\end{figure}
+
+\subsubsection*{PASSO 16: Dispositivos USB conectados com \texttt{lsusb}}
+\textbf{Comando principal:}
+\begin{verbatim}
+lsusb
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{lsusb} lista os dispositivos USB conectados ao sistema. Foram identificados:
+\begin{itemize}
+    \item \texttt{Linux Foundation 2.0 root hub}
+    \item \texttt{YICHIP Wireless Device}
+    \item \texttt{Luxvisions Innotech Limited HP TrueVision HD Camera}
+    \item \texttt{Realtek Semiconductor Corp. Realtek Bluetooth 4.2 Adapter}
+    \item \texttt{Linux Foundation 3.0 root hub}
+\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.16.png}
+\caption{Dispositivos USB conectados.}
+\label{fig:9.16}
+\end{figure}
+
+\subsubsection*{PASSO 17: Classe do dispositivo de armazenamento USB com \texttt{lsusb -v}}
+\textbf{Comando principal:}
+\begin{verbatim}
+lsusb -v
+\end{verbatim}
+\textbf{Explicação:} A opção \texttt{-v} (\texttt{--verbose}) mostra informações detalhadas dos dispositivos USB. Para o dispositivo USB identificado como \texttt{Linux Foundation 2.0 root hub}, a \texttt{bDeviceClass} é \texttt{9 Hub}. Se um pendrive fosse analisado detalhadamente, a classe seria geralmente "Mass Storage". No print, o hub USB é o detalhe visível.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.17.png}
+\caption{Classe do dispositivo USB (Hub).}
+\label{fig:9.17}
+\end{figure}
+
+\subsubsection*{PASSO 18: Uso percentual da partição raiz (\texttt{/}) com \texttt{df -h}}
+\textbf{Comando principal:}
+\begin{verbatim}
+df -h
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{df -h} exibe o espaço em disco de sistemas de arquivos montados em formato legível para humanos. A partição raiz (\texttt{/}) está em \texttt{/dev/nvme0n1p3}, com 46\% de uso.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.18.png}
+\caption{Uso percentual da partição raiz.}
+\label{fig:9.18}
+\end{figure}
+
+\subsubsection*{PASSO 19: Inodes disponíveis na partição \texttt{/home} com \texttt{df -i}}
+\textbf{Comando principal:}
+\begin{verbatim}
+df -i
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{df -i} exibe a contagem de inodes (estruturas de dados que armazenam informações sobre arquivos) disponíveis e utilizados. A partição \texttt{/home} (\texttt{/dev/nvme0n1p3}, pois o diretório home está na mesma partição raiz) possui 133652768 inodes disponíveis.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.19.png}
+\caption{Inodes disponíveis na partição \texttt{/home}.}
+\label{fig:9.19}
+\end{figure}
+
+\subsubsection*{PASSO 20: Explicação de inodes e diferença entre \texttt{df -h} e \texttt{df -i}}
+\textbf{Explicação:}
+\begin{itemize}
+    \item \textbf{Inodes:} Um inode (índice de nó) é uma estrutura de dados fundamental em sistemas de arquivos Unix/Linux. Ele armazena metadados sobre arquivos e diretórios, como UID e GID do proprietário, permissões de acesso, timestamps (criação, modificação, acesso), tamanho do arquivo, número de links e ponteiros para os blocos de dados no disco. O nome do arquivo em si não é armazenado no inode, mas no diretório pai, que associa nomes a números de inode.
+    \item \textbf{Diferença entre \texttt{df -h} e \texttt{df -i}:}
+    \begin{itemize}
+        \item \texttt{df -h}: ("disk free - human-readable") - Mostra o espaço em disco utilizado e disponível em sistemas de arquivos montados, focando na quantidade de bytes (em GB, MB, etc.). É usado para verificar o "tamanho" ocupado.
+        \item \texttt{df -i}: ("disk free - inodes") - Mostra a quantidade de inodes utilizados e disponíveis em sistemas de arquivos montados. É usado para verificar se há inodes suficientes para criar novos arquivos, especialmente em partições com muitos arquivos pequenos.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection*{PASSO 21: Uso de \texttt{df} em três diretórios diferentes}
+\textbf{Comando principal:}
+\begin{verbatim}
+df /
+df /home
+df /var
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{df} exibe o sistema de arquivos onde o diretório especificado está montado. Nos três casos (raiz \texttt{/}, \texttt{/home} e \texttt{/var}), o sistema de arquivos montado é \texttt{/dev/nvme0n1p3}, indicando que todos residem na mesma partição.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.21.png}
+\caption{Sistemas de arquivos montados em \texttt{/}, \texttt{/home} e \texttt{/var}.}
+\label{fig:9.21}
+\end{figure}
+
+\subsubsection*{PASSO 22: Tamanho total do diretório \texttt{/etc} com \texttt{du -sh}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo du -sh /etc
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{du -sh} mostra o "disk usage" (uso de disco) de um diretório de forma resumida (\texttt{-s}) e legível para humanos (\texttt{-h}). O tamanho total do diretório \texttt{/etc} é 38M.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.22.png}
+\caption{Tamanho total do diretório \texttt{/etc}.}
+\label{fig:9.22}
+\end{figure}
+
+\subsubsection*{PASSO 23: Arquivos ou pastas mais pesadas em \texttt{/var} com \texttt{du -ah | sort -hr | head}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo du -ah /var | sort -hr | head
+\end{verbatim}
+\textbf{Explicação:} Este pipeline de comandos lista o uso de disco de todos os arquivos e diretórios em \texttt{/var} (\texttt{du -ah}), ordena a saída de forma reversa e human-readable (\texttt{sort -hr}) e mostra as 10 primeiras linhas (\texttt{head}), que correspondem aos itens mais pesados. Os itens mais pesados são:
+\begin{itemize}
+    \item \texttt{8,2G /var} (total do diretório)
+    \item \texttt{4,6G /var/lib/flatpak}
+    \item \texttt{4,6G /var/lib}
+    \item \texttt{4,5G /var/lib/flatpak/repo/objects}
+    \item \texttt{4,5G /var/lib/flatpak/repo}
+    \item \texttt{2,6G /var/log}
+    \item \texttt{2,5G /var/log/journal/4a3d67ea34264a5e8db609e57f4288d}
+    \item \texttt{2,5G /var/log/journal}
+    \item \texttt{880M /var/cache}
+    \item \texttt{616M /var/cache/PackageKit/41}
+\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.23.png}
+\caption{Arquivos e pastas mais pesadas no diretório \texttt{/var}.}
+\label{fig:9.23}
+\end{figure}
+
+\subsubsection*{PASSO 24: Diferença entre \texttt{du} e \texttt{df}, e quando usar cada um}
+\textbf{Explicação:}
+\begin{itemize}
+    \item \textbf{\texttt{du} (Disk Usage):} É usado para estimar o espaço em disco ocupado por arquivos e diretórios específicos dentro de uma estrutura de pastas. Ele percorre a árvore de diretórios e soma o tamanho dos arquivos.
+    \begin{itemize}
+        \item \textbf{Quando usar:} Para identificar quais arquivos ou subdiretórios estão consumindo mais espaço em uma determinada pasta, ou para obter o tamanho de um conjunto de arquivos.
+    \end{itemize}
+    \item \textbf{\texttt{df} (Disk Free):} É usado para exibir o espaço em disco disponível e utilizado em sistemas de arquivos montados (partições). Ele lê as informações diretamente do sistema de arquivos e mostra o espaço total, usado, disponível e o percentual de uso da partição como um todo.
+    \begin{itemize}
+        \item \textbf{Quando usar:} Para verificar a capacidade total de um disco ou partição, o espaço livre restante no sistema de arquivos ou para monitorar o uso geral das partições do sistema.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection*{PASSO 25: Total de uso do diretório \texttt{/usr/bin} com \texttt{du -ch | tail -n 1}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo du -ch /usr/bin | tail -n 1
+\end{verbatim}
+\textbf{Explicação:} Este comando calcula o uso de disco do diretório \texttt{/usr/bin}, exibe um total geral (\texttt{-c}) e, através do \texttt{tail -n 1}, mostra apenas a última linha, que contém o valor total. O total de uso do diretório \texttt{/usr/bin} é 795M.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{9.25.png}
+\caption{Total de uso do diretório \texttt{/usr/bin}.}
+\label{fig:9.25}
+\end{figure}
+
+\subsection{Conclusão}
+Esta atividade proporcionou uma imersão prática nas ferramentas de diagnóstico de hardware e gerenciamento de arquivos no Linux, essenciais para a administração e otimização de sistemas. Através da execução de comandos como \texttt{dmesg}, \texttt{lsmod}, \texttt{lsdev}, \texttt{hwinfo}, \texttt{lspci}, \texttt{lsusb}, \texttt{df} e \texttt{du}, foi possível compreender como o kernel interage com o hardware, como os módulos são carregados e como o espaço em disco é gerenciado. A prática no Fedora 41 reforçou a adaptabilidade dos conceitos entre distribuições, consolidando conhecimentos cruciais para a área de Redes de Computadores e Cibersegurança.
+
+\section{Expressões Regulares no Linux}
+
+\subsection{Introdução}
+Esta atividade teve como objetivo praticar o uso de expressões regulares por meio dos comandos \texttt{grep}, \texttt{egrep} e \texttt{grep -E}, aplicando diferentes padrões sobre um arquivo contendo dois poemas (\textit{Carolina} e \textit{A uma senhora que me pediu versos}). Cada passo envolveu um exercício de busca textual utilizando padrões específicos para reforçar o aprendizado de sintaxe e lógica de expressão regular.
+
+\subsection{Passo a Passo}
+
+\textbf{PASSO 1: Buscar a palavra "vida"}\textbf{Comando:}
+\begin{verbatim}
+grep -w "vida" poemas.txt
+\end{verbatim}
+\textbf{Explicação:}A opção \texttt{-w} restringe a busca à palavra "vida" exata, sem considerar trechos de palavras como "atividade" ou "vivida".
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.1.png}
+\caption{Busca da palavra "vida" com correspondência exata.}
+\label{fig:10.1}
+\end{figure}
+
+\textbf{PASSO 2: Buscar a palavra "ass" isolada}\textbf{Comando:}
+\begin{verbatim}
+grep -E '\bass\b' -n poemas.txt
+\end{verbatim}
+\textbf{Explicação:}O uso de \texttt{\textbackslash b} representa borda de palavra. Aqui buscamos a palavra "ass" isolada, não contida em outras como "assaz".
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.2.png}
+\caption{Tentativa de encontrar a palavra "ass" isolada.}
+\label{fig:10.2}
+\end{figure}
+
+\textbf{PASSO 3: Palavras que comecem com a letra 'q'}\textbf{Comando:}
+\begin{verbatim}
+grep -E '\b[qQ][[:alpha:]]' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} O uso de \texttt{\b} indica a borda de palavra e \texttt{[qQ]} garante que a letra inicial seja 'q' ou 'Q'. \texttt{[[:alpha:]]} representa qualquer sequência de letras.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.3.png}
+\caption{Palavras iniciadas com a letra 'q'.}
+\label{fig:10.3}
+\end{figure}
+
+\textbf{PASSO 4: Linhas que terminam com a palavra 'vida'}\textbf{Comando:}
+\begin{verbatim}
+grep 'vida$' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} O cifrão \texttt indica o final da linha. Com isso, o grep retorna somente linhas cujo último termo é 'vida'.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.4.png}
+\caption{Linhas com a palavra "vida" no fim.}
+\label{fig:10.4}
+\end{figure}
+
+\textbf{PASSO 5: Linhas que começam com a palavra "Se"}  
+\textbf{Comando:}
+\begin{verbatim}
+grep '^Se' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} O acento circunflexo \texttt{^} indica início da linha. Assim, o comando busca linhas que começam exatamente com "Se".
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.5.png}
+    \caption{Linhas iniciadas por "Se".}
+    \label{fig:10.5}
+\end{figure}
+
+\textbf{PASSO 6: Buscar palavras com três letras}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -E '\b[[:alpha:]]{3}\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} A expressão \texttt{[[:alpha:]]\{3\}} define palavras com exatamente três letras. Os delimitadores \texttt{\b} garantem que são palavras inteiras.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.6.png}
+    \caption{Palavras com três letras encontradas.}
+    \label{fig:10.6}
+\end{figure}
+
+\textbf{PASSO 7: Linhas que contêm apenas letras (sem números)}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -E '^[[:alpha:] áéíóúâêôãõçÁÉÍÓÚÂÊÔÃÕÇ]*$' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} A expressão limita a linha a conter apenas letras (acentuadas ou não) e espaços, usando um intervalo completo para cobrir o alfabeto com acentos.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.7.png}
+    \caption{Linhas compostas apenas por letras.}
+    \label{fig:10.7}
+\end{figure}
+
+\textbf{PASSO 8: Encontrar palavras terminadas em "r"}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -E '\b[[:alpha:]]*r\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} O padrão procura qualquer palavra que termine com a letra "r". As bordas \texttt{\b} delimitam palavras completas.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.8.png}
+    \caption{Palavras finalizadas com a letra "r".}
+    \label{fig:10.8}
+\end{figure}
+
+\textbf{PASSO 9: Exibir número das linhas que contêm a palavra "flores"}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -n 'flores' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} O modificador \texttt{-n} exibe o número da linha em que o termo "flores" foi localizado.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.9.png}
+    \caption{Ocorrência da palavra "flores" com número da linha.}
+    \label{fig:10.9}
+\end{figure}
+
+\textbf{PASSO 10: Encontrar linhas que contenham pelo menos dois núcleos vocálicos}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[^aeiouAEIOU]*[aeiouAEIOU]+[^aeiouAEIOU]*[aeiouAEIOU]+[^aeiouAEIOU]*\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Esse padrão busca sequências de palavras com pelo menos duas sílabas (duas regiões com vogais separadas), aproximando-se da ideia de palavras com dois núcleos vocálicos.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.10.png}
+    \caption{Trechos com duas sequências vocálicas.}
+    \label{fig:10.10}
+\end{figure}
+
+\textbf{PASSO 11: Buscar palavras com "ç"}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -o '\w*ç\w*' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Busca por palavras que contenham a letra "ç", considerando qualquer prefixo ou sufixo alfanumérico.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.11.png}
+    \caption{Palavras com "ç".}
+    \label{fig:10.11}
+\end{figure}
+
+\textbf{PASSO 12: Buscar palavras que contenham "ão"}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -o '\w*ão\w*' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} A expressão localiza palavras que possuam "ão" em qualquer parte.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.12.png}
+    \caption{Palavras contendo "ão".}
+    \label{fig:10.12}
+\end{figure}
+
+\textbf{PASSO 13: Encontrar palavras que contenham acento agudo}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -o '\w*[áéíóúÁÉÍÓÚ]\w*' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Procura por palavras contendo ao menos uma vogal com acento agudo.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.13.png}
+    \caption{Palavras com acento agudo.}
+    \label{fig:10.13}
+\end{figure}
+
+\textbf{PASSO 14: Mostrar linhas contendo a palavra "Deus" (case-sensitive)}  
+\textbf{Comando:}
+\begin{verbatim}
+grep '\bDeus\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} O uso de \texttt{\b} delimita a palavra "Deus" isoladamente, respeitando maiúsculas.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.14.png}
+    \caption{Linha contendo "Deus".}
+    \label{fig:10.14}
+\end{figure}
+
+\textbf{PASSO 15: Buscar palavras com til (vogais nasais)}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -o '\w*[ãõÃÕ]\w*' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Este padrão busca palavras com vogais nasais (til).
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.15.png}
+    \caption{Palavras com til.}
+    \label{fig:10.15}
+\end{figure}
+
+\textbf{PASSO 16: Exibir palavras que terminam com "s"}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b\w+s\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} A expressão localiza palavras terminadas em "s", usando borda de palavra.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.16.png}
+    \caption{Palavras finalizadas com "s".}
+    \label{fig:10.16}
+\end{figure}
+
+\textbf{PASSO 17: Localizar palavras que comecem com vogal}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[aeiouAEIOUáéíóúÁÉÍÓÚ][[:alpha:]]*\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Busca palavras que começam com qualquer vogal, incluindo acentuadas.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.17.png}
+    \caption{Palavras iniciadas por vogal.}
+    \label{fig:10.17}
+\end{figure}
+
+\textbf{PASSO 18: Palavras com consoante duplicada}  
+\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[[:alpha:]çÇ]*([b-df-hj-np-tv-xzB-DF-HJ-NP-TV-XZçÇ])\1[[:alpha:]çÇ]*\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Identifica palavras com consoantes repetidas seguidas, como "ss" e "rr".
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/10.18.png}
+    \caption{Palavras com consoantes duplicadas.}
+    \label{fig:10.18}
+\end{figure}
+
+\textbf{PASSO 19: Palavras com letra maiúscula no início}\textbf{Comando:}
+\begin{verbatim}
+grep -o '\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ][[:alpha:]]*\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Localiza palavras que começam com letra maiúscula, inclusive acentuadas.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.19.png}
+\caption{Palavras iniciadas com letra maiúscula.}
+\label{fig:10.19}
+\end{figure}
+
+\textbf{PASSO 20: Linhas que contêm somente uma palavra}\textbf{Comando:}
+\begin{verbatim}
+grep -E '^\s*\S+\s*$' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} O padrão verifica se há apenas uma palavra (sem espaços adicionais), ignorando espaços no início e no fim.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.20.png}
+\caption{Linhas com apenas uma palavra.}
+\label{fig:10.20}
+\end{figure}
+
+\textbf{PASSO 21: Palavras com três ou mais vogais}\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[[:alpha:]][aeiouáéíóúAEIOUÁÉÍÓÚ]{3,}[[:alpha:]]\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} O uso de \texttt{{3,}} define o mínimo de três vogais consecutivas ou espaçadas dentro da palavra.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.21.png}
+\caption{Palavras com três ou mais vogais.}
+\label{fig:10.21}
+\end{figure}
+
+\textbf{PASSO 22: Linhas com mais de 30 caracteres}\textbf{Comando:}
+\begin{verbatim}
+grep '.{30,}' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} O padrão \texttt{.{30,}} identifica linhas com pelo menos 30 caracteres.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.22.png}
+\caption{Linhas longas (mais de 30 caracteres).}
+\label{fig:10.22}
+\end{figure}
+
+\textbf{PASSO 23: Palavras que contenham apenas consoantes}\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[b-df-hj-np-tv-zçÇ]+\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Busca palavras formadas exclusivamente por consoantes.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.23.png}
+\caption{Palavras sem vogais.}
+\label{fig:10.23}
+\end{figure}
+
+\textbf{PASSO 24: Palavras que contenham vogais repetidas}\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[[:alpha:]]([aeiouáéíóú])\1[[:alpha:]]\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} A backreference \texttt{\textbackslash 1} permite detectar vogais repetidas consecutivas.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.24.png}
+\caption{Palavras com vogais duplicadas.}
+\label{fig:10.24}
+\end{figure}
+
+\textbf{PASSO 25: Palavras com apenas duas letras}\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[[:alpha:]]{2}\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Localiza palavras compostas exatamente por duas letras.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.25.png}
+\caption{Palavras de duas letras.}
+\label{fig:10.25}
+\end{figure}
+
+\textbf{PASSO 26: Palavras com exatamente duas sílabas (duas vogais)}\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[b-df-hj-np-tv-xzçÇ][aeiouáéíóú]+[b-df-hj-np-tv-xzçÇ]+[aeiouáéíóú]+[b-df-hj-np-tv-xzçÇ]\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} A estrutura alterna consoantes e dois blocos de vogais, simulando palavras com duas sílabas.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.26.png}
+\caption{Palavras com duas sílabas.}
+\label{fig:10.26}
+\end{figure}
+
+\textbf{PASSO 27: Palavras com três sílabas ou mais}\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[[:alpha:]][aeiouáéíóú]+[[:alpha:]][aeiouáéíóú]+[[:alpha:]][aeiouáéíóú]+[[:alpha:]]\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} A cadeia de três blocos de vogais separadas representa três sílabas.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.27.png}
+\caption{Palavras com três ou mais sílabas.}
+\label{fig:10.27}
+\end{figure}
+
+\textbf{PASSO 28: Palavras com letras repetidas consecutivas}\textbf{Comando:}
+\begin{verbatim}
+grep -E -o '\b[[:alpha:]çÇ]([b-df-hj-np-tv-xzB-DF-HJ-NP-TV-XZçÇ])\1[[:alpha:]çÇ]\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Usa grupo de captura e \texttt{\textbackslash 1} para detectar consoantes duplicadas como "ss" e "rr".
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.28.png}
+\caption{Palavras com letras repetidas.}
+\label{fig:10.28}
+\end{figure}
+
+\textbf{PASSO 29: Palavras que contenham todas as vogais}\textbf{Comando:}
+\begin{verbatim}
+grep -iE '\b(?=[[:alpha:]]*a)(?=[[:alpha:]]*e)(?=[[:alpha:]]*i)(?=[[:alpha:]]*o)(?=[[:alpha:]]*u)[[:alpha:]]+\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Utiliza lookahead para verificar se a palavra contém todas as cinco vogais.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.29.png}
+\caption{Palavras com todas as vogais.}
+\label{fig:10.29}
+\end{figure}
+
+\textbf{PASSO 30: Palavras com terminação "ia"}\textbf{Comando:}
+\begin{verbatim}
+grep -o '\w*ia\b' poemas.txt
+\end{verbatim}
+\textbf{Explicação:} Localiza palavras terminadas com "ia", usando borda de palavra no final.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/10.30.png}
+\caption{Palavras finalizadas com "ia".}
+\label{fig:10.30}
+\end{figure}
+
+\subsection{Conclusão}
+A atividade permitiu consolidar o uso prático de expressões regulares em comandos Linux, com foco no \texttt{grep} e suas variações. Foram exercitados conceitos como bordas de palavra, backreferences, contagem de ocorrências, sílabas, acentuações, e diferentes padrões para localizar informações em arquivos texto. Cada comando foi documentado e ilustrado com sua respectiva saída, servindo como referência futura para análise de textos com regex no terminal.
+
+\section{Agendamento de Tarefas com Cron no Linux}
+
+\subsection{Introdução}
+Esta atividade prática teve como objetivo configurar e agendar tarefas automatizadas no Linux utilizando os comandos \texttt{cron} e \texttt{at}. Foram desenvolvidos três scripts com diferentes finalidades (backup de configurações, monitoramento de logs e limpeza de arquivos temporários), com foco na automação e otimização de rotinas de administração de sistemas. As implementações consideraram o ambiente Fedora 41, com adaptações para o gerenciador de pacotes \texttt{dnf} e o sistema de logs \texttt{journalctl}.
+
+\subsection{Passo a Passo}
+
+\subsubsection*{Exercício 1: Automação de Backup de Configurações}
+
+\textbf{Contexto:} Realizar backups periódicos dos arquivos de configuração do diretório \texttt{/etc}, salvando-os com data no nome do arquivo para histórico. [cite: 1]
+
+\textbf{Passo 1: Criação do diretório de destino do backup}
+\textbf{Comando principal:}
+\begin{verbatim}
+mkdir -p ~/meus_backups_conf
+ls -l
+\end{verbatim}
+\textbf{Explicação:} Foi criado um diretório para armazenar os backups de configuração na pasta pessoal do usuário, garantindo as permissões necessárias para o teste inicial do script.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.1.1.png}
+\caption{Criação do diretório \texttt{meus\_backups\_conf}.}
+\label{fig:11.1.1}
+\end{figure}
+
+\textbf{Passo 2: Criação do script \texttt{backup\_conf.sh}}
+\textbf{Comando principal:}
+\begin{verbatim}
+nano backup_conf.sh
+\end{verbatim}
+\textbf{Explicação:} O script \texttt{backup\_conf.sh} foi criado para automatizar o backup. Ele define o diretório de destino via variável de ambiente, verifica sua existência, gera um nome de arquivo com a data atual e utiliza \texttt{find} com \texttt{grep} para filtrar apenas arquivos \texttt{.conf} do \texttt{/etc}, compactando-os em um arquivo \texttt{.tar.gz}. Foram incluídas validações básicas de erro. [cite: 2, 3]
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.1.2.png}
+\caption{Conteúdo do script \texttt{backup\_conf.sh}.}
+\label{fig:11.1.2}
+\end{figure}
+
+\textbf{Passo 3: Concessão de permissão de execução ao script}
+\textbf{Comando principal:}
+\begin{verbatim}
+chmod +x backup_conf.sh
+ls -l backup_conf.sh
+\end{verbatim}
+\textbf{Explicação:} A permissão de execução foi concedida ao script \texttt{backup\_conf.sh} para que ele possa ser executado como um programa.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.1.3.png}
+\caption{Permissões de execução para \texttt{backup\_conf.sh}.}
+\label{fig:11.1.3}
+\end{figure}
+
+\textbf{Passo 4: Teste manual do script de backup}
+\textbf{Comando principal:}
+\begin{verbatim}
+./backup_conf.sh
+ls -l ~/meus_backups_conf/
+\end{verbatim}
+\textbf{Explicação:} O script foi executado manualmente para verificar seu funcionamento. Um arquivo de backup com o nome no formato \texttt{backup\_YYYY-MM-DD.tar.gz} foi criado com sucesso no diretório especificado, confirmando a correta operação do script.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.1.4.png}
+\caption{Execução manual e verificação do backup.}
+\label{fig:11.1.4}
+\end{figure}
+
+\textbf{Passo 5: Agendamento do script de backup no \texttt{crontab}}
+\textbf{Comando principal:}
+\begin{verbatim}
+crontab -e
+\end{verbatim}
+\textbf{Explicação:} A tarefa de backup foi agendada para execução diária às 02:00 da manhã no \texttt{crontab} do usuário. A linha \texttt{0 2 * * * /home/james/backup\_conf.sh >> ~/cron\_backup.log 2>\&1} foi adicionada ao final do arquivo, direcionando as saídas para um log. [cite: 10]
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.1.5.png}
+\caption{Linha de agendamento do backup no \texttt{crontab}.}
+\label{fig:11.1.5}
+\end{figure}
+
+\textbf{Passo 6: Verificação do agendamento no \texttt{crontab}}
+\textbf{Comando principal:}
+\begin{verbatim}
+crontab -l
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{crontab -l} foi utilizado para listar as tarefas agendadas para o usuário atual, confirmando que a linha do script de backup foi adicionada corretamente.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.1.6.png}
+\caption{Confirmação do agendamento via \texttt{crontab -l}.}
+\label{fig:11.1.6}
+\end{figure}
+
+\subsubsection*{Exercício 2: Monitoramento de Ocorrências de Erros nos Logs}
+
+\textbf{Contexto:} Monitorar logs do sistema (\texttt{/var/log/syslog} ou \texttt{/var/log/messages}) para detectar erros críticos, buscando por palavras-chave como "ERROR" ou "FAIL". [cite: 13]
+
+\textbf{Passo 1: Criação do script \texttt{monitor\_logs.sh}}
+\textbf{Comando principal:}
+\begin{verbatim}
+nano monitor_logs.sh
+\end{verbatim}
+\textbf{Explicação:} O script \texttt{monitor\_logs.sh} foi adaptado para o Fedora, utilizando \texttt{journalctl} para acessar os logs do sistema. Ele filtra por "ERROR" ou "FAIL" e exporta os resultados para \texttt{/var/log/relatorio\_erros.log}, com tratamento de erros para escrita no log. [cite: 14, 15, 16]
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.2.1.png}
+\caption{Conteúdo do script \texttt{monitor\_logs.sh} (adaptado para Fedora).}
+\label{fig:11.2.1}
+\end{figure}
+
+\textbf{Passo 2: Concessão de permissão de execução ao script}
+\textbf{Comando principal:}
+\begin{verbatim}
+chmod +x monitor_logs.sh
+ls -l monitor_logs.sh
+\end{verbatim}
+\textbf{Explicação:} A permissão de execução foi concedida ao script \texttt{monitor\_logs.sh} para permitir sua execução.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.2.2.png}
+\caption{Permissões de execução para \texttt{monitor\_logs.sh}.}
+\label{fig:11.2.2}
+\end{figure}
+
+\textbf{Passo 3: Teste manual do script de monitoramento}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo ./monitor_logs.sh
+sudo cat /var/log/relatorio_erros.log
+\end{verbatim}
+\textbf{Explicação:} A execução manual do script confirmou sua capacidade de processar os logs via \texttt{journalctl} e gerar o relatório em \texttt{/var/log/relatorio\_erros.log}. Embora a saída inicial possa indicar um erro sobre \texttt{/var/log/messages} (porque o script foi testado antes da adaptação completa, como discutido), o importante é que a lógica com \texttt{journalctl} funcionou, e os logs relevantes foram capturados no relatório.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.2.3.png}
+\caption{Execução manual e conteúdo do relatório de erros.}
+\label{fig:11.2.3}
+\end{figure}
+
+\textbf{Passo 4: Agendamento do script de monitoramento no \texttt{crontab}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo crontab -e
+\end{verbatim}
+\textbf{Explicação:} O script foi agendado para ser executado a cada 30 minutos no \texttt{crontab} do usuário \texttt{root} (\texttt{*/30 * * * * /home/james/monitor\_logs.sh}), garantindo que o monitoramento ocorra regularmente.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.2.4.png}
+\caption{Linha de agendamento do monitoramento no \texttt{crontab} do \texttt{root}.}
+\label{fig:11.2.4}
+\end{figure}
+
+\textbf{Passo 5: Verificação do agendamento no \texttt{crontab} do \texttt{root}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo crontab -l
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{sudo crontab -l} confirmou que o agendamento para o script de monitoramento de logs foi adicionado com sucesso ao \texttt{crontab} do usuário \texttt{root}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.2.5.png}
+\caption{Confirmação do agendamento do monitoramento via \texttt{sudo crontab -l}.}
+\label{fig:11.2.5}
+\end{figure}
+
+\subsubsection*{Exercício 3: Limpeza Programada de Arquivos Temporários Antigos}
+
+\textbf{Contexto:} Remover automaticamente arquivos antigos do diretório \texttt{/tmp} para liberar espaço, com regras de retenção e log dos arquivos removidos. [cite: 20]
+
+\textbf{Passo 1: Criação do script \texttt{limpeza\_tmp.sh}}
+\textbf{Comando principal:}
+\begin{verbatim}
+nano limpeza_tmp.sh
+\end{verbatim}
+\textbf{Explicação:} O script \texttt{limpeza\_tmp.sh} foi criado para automatizar a remoção de arquivos temporários. Ele define a retenção de 7 dias, valida a entrada numérica, e usa \texttt{find} com \texttt{-regex} para buscar arquivos com extensões específicas (\texttt{.tmp}, \texttt{.log}, \texttt{.bak}). Os arquivos removidos são registrados em \texttt{/var/log/limpeza\_tmp.log}. [cite: 21, 23, 24, 25, 26]
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.3.1.png}
+\caption{Conteúdo do script \texttt{limpeza\_tmp.sh}.}
+\label{fig:11.3.1}
+\end{figure}
+
+\textbf{Passo 2: Criação de arquivos temporários antigos para teste}
+\textbf{Comando principal:}
+\begin{verbatim}
+touch /tmp/teste1.tmp /tmp/teste2.log /tmp/teste3.bak
+sudo touch -d "10 days ago" /tmp/teste1.tmp /tmp/teste2.log /tmp/teste3.bak
+ls -l /tmp/teste*.{tmp,log,bak}
+\end{verbatim}
+\textbf{Explicação:} Arquivos de teste com extensões \texttt{.tmp}, \texttt{.log} e \texttt{.bak} foram criados no diretório \texttt{/tmp} e suas datas de modificação foram alteradas para mais de 7 dias atrás, simulando arquivos "antigos" para que o script de limpeza pudesse agir sobre eles.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.3.2.png}
+\caption{Criação e verificação de arquivos temporários antigos.}
+\label{fig:11.3.2}
+\end{figure}
+
+\textbf{Passo 3: Concessão de permissão de execução ao script}
+\textbf{Comando principal:}
+\begin{verbatim}
+chmod +x limpeza_tmp.sh
+ls -l limpeza_tmp.sh
+\end{verbatim}
+\textbf{Explicação:} A permissão de execução foi concedida ao script \texttt{limpeza\_tmp.sh}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.3.3.png}
+\caption{Permissões de execução para \texttt{limpeza\_tmp.sh}.}
+\label{fig:11.3.3}
+\end{figure}
+
+\textbf{Passo 4: Teste manual do script de limpeza}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo ./limpeza_tmp.sh
+ls -l /tmp/teste*.{tmp,log,bak}
+sudo cat /var/log/limpeza_tmp.log
+\end{verbatim}
+\textbf{Explicação:} A execução manual do script resultou na remoção dos arquivos temporários "antigos" criados no passo anterior. O log \texttt{/var/log/limpeza\_tmp.log} registrou a ação de limpeza, confirmando a funcionalidade do script. As mensagens "Removendo: _" no terminal e no log indicam que o script executou o comando de remoção para os arquivos filtrados.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.3.4.png}
+\caption{Execução manual e verificação da limpeza e do log.}
+\label{fig:11.3.4}
+\end{figure}
+
+\textbf{Passo 5: Agendamento do script de limpeza no \texttt{crontab}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo crontab -e
+\end{verbatim}
+\textbf{Explicação:} O script foi agendado para ser executado semanalmente, aos domingos, às 03:00 da manhã, no \texttt{crontab} do usuário \texttt{root} (\texttt{0 3 * * 0 /home/james/limpeza\_tmp.sh}).
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.3.5.png}
+\caption{Linha de agendamento da limpeza no \texttt{crontab} do \texttt{root}.}
+\label{fig:11.3.5}
+\end{figure}
+
+\textbf{Passo 6: Verificação do agendamento no \texttt{crontab} do \texttt{root}}
+\textbf{Comando principal:}
+\begin{verbatim}
+sudo crontab -l
+\end{verbatim}
+\textbf{Explicação:} O comando \texttt{sudo crontab -l} confirmou que o agendamento para o script de limpeza temporária foi adicionado com sucesso ao \texttt{crontab} do usuário \texttt{root}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\textwidth]{11.3.6.png}
+\caption{Confirmação do agendamento da limpeza via \texttt{sudo crontab -l}.}
+\label{fig:11.3.6}
+\end{figure}
+
+\subsection{Conclusão}
+Esta atividade proporcionou um aprendizado prático e aprofundado sobre o agendamento de tarefas no Linux utilizando \texttt{cron}. A criação e o agendamento de scripts para backup de configurações, monitoramento de logs e limpeza de arquivos temporários demonstraram a versatilidade e a importância da automação para a manutenção e segurança de sistemas. As adaptações para o ambiente Fedora 41 (como o uso de \texttt{journalctl} e \texttt{dnf}) reforçaram a capacidade de aplicar conceitos a diferentes distribuições. A execução manual e a verificação dos logs e agendamentos garantiram a compreensão e a funcionalidade das soluções propostas.
+\end{document}

@@ -1,0 +1,799 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{sbc-template}
+\sloppy
+\overfullrule=0pt
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{parskip}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    commentstyle=\color{teal},
+    tabsize=2,
+    showstringspaces=false
+}
+
+\title{Implementação de Segurança em Camadas em Infraestruturas de Rede}
+\author{James José Gonçalves\inst{1}}
+\address{Centro Universitário Senac Pelotas\\
+  R. Gonçalves Chaves, 602 - Centro, Pelotas -- RS\\
+  \email{jamesjoseg@gmail.com}}
+
+\begin{document}
+\raggedbottom
+\maketitle
+
+\begin{abstract}
+This report presents the practical application of layered security techniques in three complementary scenarios. First, the hardening of a Debian server without a graphical interface was performed, focusing on kernel adjustments through sysctl, active protection with ClamAV and Fail2Ban, auditing with Lynis, and strengthening remote SSH access. Second, a network environment was configured using pfSense, separating LAN and DMZ segments under a Default Deny policy and NAT Port Forwarding to protect a Metasploitable 2 server. Third, the implementation of active perimeter defense was documented, utilizing pfBlockerNG for external blocklists and Suricata as an Intrusion Detection and Prevention System (IDPS), exploring the architectural differences between Legacy and Inline modes. The practice demonstrated that combining endpoint hardening, perimeter control, and active traffic inspection significantly reduces the attack surface and ensures infrastructure resilience.
+\end{abstract}
+
+\begin{resumo}
+Este relatório apresenta a aplicação prática de técnicas de segurança em camadas em três cenários complementares. Primeiro, o hardening de um servidor Debian sem interface gráfica, focado em ajustes de kernel via sysctl, proteção ativa com ClamAV e Fail2Ban, auditoria com Lynis e blindagem do SSH. Segundo, a configuração de um firewall pfSense, isolando LAN e DMZ sob uma política de Default Deny e NAT Port Forwarding para proteger um servidor Metasploitable 2. Terceiro, a implementação de defesa ativa no perímetro utilizando pfBlockerNG para restrição via blocklists e Suricata como Sistema de Detecção e Prevenção de Intrusões (IDPS), detalhando as diferenças de atuação entre os modos Legacy e Inline. A prática comprovou que a combinação de endurecimento de endpoint, controle de rede e inspeção profunda de tráfego reduz drasticamente a superfície de ataque e garante a operação segura do ambiente.
+\end{resumo}
+
+\clearpage
+\section{Introdução}
+
+No cenário atual de infraestrutura de TI, apenas instalar um sistema ou expor serviços à rede não é suficiente para garantir segurança. Ambientes reais exigem uma abordagem baseada em defesa em camadas, na qual a proteção não depende de uma única barreira, mas de várias medidas aplicadas em conjunto. Nesse contexto, o hardening tem papel central, pois busca reduzir a superfície de ataque do sistema, removendo fragilidades, limitando privilégios e fortalecendo serviços essenciais.
+
+Este trabalho foi dividido em três práticas complementares. A primeira concentrou-se no hardening de um servidor Debian, com aplicação de regras de kernel, uso de ferramentas de proteção e auditoria, além da configuração segura do SSH. A segunda prática abordou a proteção de perímetro em um ambiente de laboratório com pfSense, isolando a DMZ, controlando o tráfego entre redes e permitindo apenas os serviços estritamente necessários. A terceira e última etapa documenta a elevação da segurança de perímetro com a implementação de defesa ativa, utilizando o pfBlockerNG para restrição de IPs maliciosos e o Suricata (IDPS) para inspeção e bloqueio de pacotes, contrastando as arquiteturas Legacy e Inline. O objetivo geral foi demonstrar, de forma prática e técnica, como medidas locais e políticas de rede trabalham integradas para anular vulnerabilidades.
+
+\clearpage
+
+\section{Prática 1 - Hardening Básico}
+
+\subsection{Antes da Prática: Preparação do Ambiente}
+
+Uma das regras mais importantes da segurança é começar com um sistema atualizado. Realizei a instalação limpa do Debian, sem interface gráfica.
+
+Para automatizar a atualização de pacotes e a limpeza do sistema, executei o seguinte script em uma única linha: 
+
+\begin{lstlisting}[breaklines=true, basicstyle=\ttfamily]
+echo "apt update && apt upgrade && apt dist-upgrade && apt autoremove && apt autoclean && apt clean" > /bin/atualiza.sh && chmod +x /bin/atualiza.sh && atualiza.sh
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Captura de tela de 2026-03-28 15-37-46.png}
+    \caption{Execução do script de atualização}
+    \label{fig:atualiza1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{esse foi feito antes da atividade 1.png}
+    \caption{Processo de atualização finalizado}
+    \label{fig:atualiza2}
+\end{figure}
+
+\subsection{Atividade 1 - Baseline de hardening via sysctl}
+
+O \texttt{sysctl} funciona basicamente como uma forma de controlar o Kernel do Linux. Quando o Debian é instalado, o sistema vem com configurações mais permissivas para facilitar o uso, aceitando conexões com mais facilidade. O problema é que isso também deixa o sistema mais exposto. A opção 2 muda esse comportamento, fazendo o sistema bloquear preventivamente tráfego e ações suspeitas.
+
+O objetivo dessa atividade foi justamente endurecer essas regras do Kernel usando o \texttt{sysctl}. Para isso, utilizei a opção 2 por ser mais completa, já que cobre tanto IPv4 quanto IPv6.
+
+Criei o arquivo \texttt{/etc/sysctl.d/99-hardening.conf}, dentro do diretório de configuração do \texttt{sysctl}. O uso do "99-" no nome não é por acaso: como o Linux lê esses arquivos em ordem numérica, isso garante que esse seja o último a ser aplicado, sobrescrevendo configurações mais fracas carregadas antes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{A tela do nano com o código completo inserido.png}
+    \caption{A tela do nano com o código completo inserido}
+    \label{fig:sysctl_nano}
+\end{figure}
+
+Após inserir o código, ativei as regras na memória usando o comando \texttt{sysctl --system} e verifiquei a aplicação com a filtragem \texttt{sysctl -a | grep kernel}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{A tela do sysctl --system rodando sem erros.png}
+    \caption{A tela do sysctl --system rodando sem erros}
+    \label{fig:sysctl_system}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Captura de tela de 2026-03-29 11-35-53.png}
+    \caption{A tela do grep kernel confirmando os parâmetros ativos}
+    \label{fig:sysctl_grep}
+\end{figure}
+
+\subsubsection{Regras que considerei importantes}
+
+Abaixo, destaco 5 regras que considerei importantes, com a explicação do problema que elas resolvem:
+
+\textbf{1. Proteção contra IP Spoofing (Falsificação de IP)} \\
+Regra: \texttt{net.ipv4.conf.all.rp\_filter = 1} \\
+Obriga o servidor a verificar de onde o pacote de rede veio. Se um pacote chega dizendo que veio da internet, mas o IP de origem é da minha própria rede interna (um IP falso), o servidor descarta o pacote na hora.
+
+\textbf{2. Ativação de SYN Cookies (Defesa contra Negação de Serviço)} \\
+Regra: \texttt{net.ipv4.tcp\_syncookies = 1} \\
+Impede o ataque "SYN Flood". Nesse ataque, o hacker manda milhares de pedidos de conexão, mas nunca termina o "aperto de mão", esgotando a memória do servidor. Com essa regra, o servidor só aloca memória depois que a conexão for 100\% confirmada.
+
+\textbf{3. Proteção de Links Simbólicos e Hardlinks} \\
+Regra: \texttt{fs.protected\_hardlinks = 1} e \texttt{fs.protected\_symlinks = 1} \\
+Impede que um usuário comum crie um "atalho" falso (link) apontando para um arquivo crítico do sistema para tentar enganar programas que rodam com privilégios de administrador.
+
+\textbf{4. Restrição de acesso aos Logs do Sistema (dmesg)} \\
+Regra: \texttt{kernel.dmesg\_restrict = 1} \\
+O comando \texttt{dmesg} mostra tudo o que está acontecendo no hardware e no Kernel. Deixar isso aberto para qualquer usuário comum é entregar o mapa da mina para invasores. Essa regra garante que só o usuário administrador consiga ler esses logs.
+
+\textbf{5. Impedir a execução indevida na memória (ASLR)} \\
+Regra: \texttt{kernel.randomize\_va\_space = 2} \\
+Randomiza (embaralha) os endereços de memória onde os programas estão rodando. Se um malware tentar atacar uma posição específica da memória, ele vai errar o alvo, porque o sistema muda os endereços de lugar o tempo todo.
+
+\subsubsection{Medidas pertinentes via sysctl}
+
+Para atender a parte da atividade que pede para pesquisar e relatar mais medidas pertinentes via sysctl, resolvi fazer isso na prática em vez de apenas buscar na internet. Usei o Lynis, que é uma ferramenta de auditoria de segurança, para escanear o meu servidor e me mostrar o que ainda poderia ser melhorado. Ele me retornou o alerta KRNL-6000, indicando que o Kernel ainda aceitava alguns ajustes extras de proteção.
+
+Com base nesse alerta do Lynis, pesquisei e separei mais 5 regras de sysctl que complementam a segurança do servidor:
+
+\textbf{1. Bloqueio de reinício forçado pelo teclado} \\
+Regra: \texttt{kernel.sysrq = 0} \\
+O Linux tem atalhos de emergência que permitem reiniciar o servidor à força usando o teclado físico. Desativar isso impede que alguém com acesso à máquina a desligue indevidamente.
+
+\textbf{2. Bloqueio de monitoramento de rede para usuários comuns} \\
+Regra: \texttt{kernel.unprivileged\_bpf\_disabled = 1} \\
+O Linux possui ferramentas avançadas para analisar o tráfego de rede direto no Kernel. Essa regra garante que só o administrador possa usar isso, impedindo espionagem por usuários sem privilégios.
+
+\textbf{3. Rastreabilidade de falhas graves} \\
+Regra: \texttt{kernel.core\_uses\_pid = 1} \\
+Se um programa travar, o sistema gera um arquivo com o despejo da memória. Essa regra obriga o sistema a colocar o número de identificação do processo no nome do arquivo, facilitando descobrir o que causou o travamento.
+
+\textbf{4. Restrição de análise de performance} \\
+Regra: \texttt{kernel.perf\_event\_paranoid = 3} \\
+Ferramentas de medição de performance podem acabar vazando dados do que o processador está fazendo. Essa regra bloqueia o uso dessas ferramentas por usuários comuns.
+
+\textbf{5. Bloqueio de substituição do Kernel a quente} \\
+Regra: \texttt{kernel.kexec\_load\_disabled = 1} \\
+Existe um recurso chamado kexec que permite carregar um novo Kernel na memória sem precisar reiniciar o servidor. Se um invasor ganhar acesso, ele pode usar isso para injetar um Kernel modificado sem ser detectado. Essa regra desativa essa funcionalidade.
+
+\subsection{Atividade 2 - Aplicações básicas}
+
+\subsubsection{Funcionamento do ClamAV}
+
+O ClamAV é uma solução antivírus de código aberto utilizada em ambientes Linux. Embora os sistemas Linux sejam naturalmente muito resistentes a vírus tradicionais, a importância de ter um antivírus rodando no servidor não é apenas proteger o próprio Linux, mas evitar que ele infecte outras máquinas da rede (como clientes Windows), ainda mais se ele atuar como um servidor de arquivos ou e-mail.
+
+Realizei a instalação do pacote no Debian utilizando o comando padrão de repositório: \texttt{apt install clamav}.
+
+Após a instalação, rodei o antivírus sobre o EICAR, que é uma string de texto inofensiva, mas que todos os antivírus do mercado são programados para identificar como um malware. Criei o arquivo infectado no servidor com o seguinte comando: 
+
+\begin{lstlisting}[breaklines=true, basicstyle=\ttfamily]
+echo -n 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > eicar.com
+\end{lstlisting}
+
+Rodei o escaneamento direcionado ao EICAR com \texttt{clamscan eicar.com}. O ClamAV leu o diretório, identificou a assinatura do EICAR e disparou o alerta de arquivo infectado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Captura de tela de 2026-03-28 15-52-03.png}
+    \caption{comando echo, o clamscan e o resultado}
+    \label{fig:clamav}
+\end{figure}
+
+\clearpage
+\subsubsection{Funcionamento do fail2ban}
+
+O Fail2Ban é uma ferramenta essencial de hardening que atua como um robô de monitoramento. Ele lê os logs do sistema em tempo real e, ao detectar um comportamento típico de ataque de força bruta (várias tentativas de login erradas), ele cria automaticamente uma regra no firewall para bloquear o IP do invasor.
+
+Um detalhe que apliquei nesta etapa foi a preservação dos arquivos originais do sistema. Em vez de editar o arquivo de configuração padrão, criei um arquivo separado em \texttt{/etc/fail2ban/jail.local}. Adotei essa prática porque o Fail2Ban lê o arquivo .local por último, sobrescrevendo as regras originais sem o risco de perdê-las em uma atualização de sistema.
+
+Configurei a "prisão" (jail) do SSH: o IP seria banido por 10 minutos (600 segundos) após 3 tentativas mal-sucedidas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{fail2ban criei regra arquivo separdo local-depois demostro o host bloqueado que atacou.png}
+    \caption{Regra em arquivo separado e demonstração do bloqueio}
+    \label{fig:fail2ban_config}
+\end{figure}
+
+\clearpage
+Utilizei uma máquina com Kali Linux para simular um ataque contra o meu servidor Debian. Tentei realizar o acesso via SSH errando a senha propositalmente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{realizo o ataque para descobrir a senha pelo kalin.png}
+    \caption{Ataque simulado pelo Kali}
+    \label{fig:fail2ban_ataque}
+\end{figure}
+
+Após as tentativas, o Fail2Ban detectou a anomalia e baniu o IP do Kali. Verifiquei o status da "prisão" com o comando \texttt{fail2ban-client status sshd}, que confirmou o IP bloqueado. Além disso, consultei o firewall do Linux com o comando \texttt{nft list ruleset}, que provou que a regra de bloqueio foi inserida na tabela de rede. Fiz o desbloqueio manual do IP utilizando o comando: \texttt{fail2ban-client set sshd unbanip 172.16.0.197}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{dasdad.png}
+    \caption{Verificação da regra no firewall e remoção do bloqueio}
+    \label{fig:fail2ban_nft}
+\end{figure}
+
+Depois deixei a ferramenta ainda mais restritiva. Alterei os parâmetros para que o banimento ocorresse com apenas 2 erros (\texttt{maxretry = 2}) e o tempo de bloqueio subisse para 20 minutos (\texttt{bantime = 1200}).  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{alteracao do parametros fail2ban pra deixar mais duro as regras.png}
+    \caption{Alteração dos parâmetros do fail2ban}
+    \label{fig:fail2ban_duro}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{dsd.png}
+    \caption{Funcionamento com as regras mais restritivas.}
+    \label{fig:fail2ban_restritivo}
+\end{figure}
+
+\subsubsection{Funcionamento do Lynis}
+
+O Lynis é uma ferramenta de auditoria de código aberto que atua como um consultor de segurança automatizado. Diferente de scanners externos, ele roda diretamente dentro do servidor, realizando uma análise profunda de arquivos de configuração, parâmetros de Kernel, serviços e permissões. O objetivo não é apenas encontrar falhas, mas educar o administrador sobre o nível de exposição do sistema.
+
+Realizei a instalação da ferramenta através do repositório padrão com o comando \texttt{apt install lynis}. Para iniciar a varredura completa do sistema, utilizei o comando: \texttt{lynis audit system}.
+
+Durante a execução, o Lynis testou centenas de itens, classificando-os como OK, WARNING (Avisos) ou SUGGESTION (Sugestões). Ao final, o sistema gerou um índice de Hardening de 70, uma pontuação alta que reflete as camadas de proteção implementadas nas atividades anteriores.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Captura de tela de 2026-03-29 14-50-58.png}
+    \caption{Índice de Hardening}
+    \label{fig:lynis_index}
+\end{figure}
+
+Analisei as sugestões do relatório e apliquei a que fez mais sentido no momento para o endurecimento do servidor. Entre as diversas recomendações, o Lynis apontou a falta de um aviso legal nos acessos remotos (Banner).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{escolhendo a regra que faz mais sentido.png}
+    \caption{Escolhendo a regra}
+    \label{fig:lynis_rule}
+\end{figure}
+
+Escolhi implementar a sugestão [BANN-7130], que recomenda a adição de um banner no arquivo. A importância dessa medida é jurídica e psicológica: ela avisa a qualquer usuário, antes mesmo do login, que o sistema é monitorado e que o acesso não autorizado é proibido.
+
+Para aplicar a melhoria, executei os seguintes comandos:
+
+Editei o arquivo de banner: 
+\begin{lstlisting}[breaklines=true, basicstyle=\ttfamily]
+echo "ACESSO RESTRITO - SISTEMA MONITORADO. DESCONECTE IMEDIATAMENTE." > /etc/issue.net
+\end{lstlisting}
+
+Configurei o serviço SSH para exibir esse arquivo antes do login, adicionando a linha \texttt{Banner /etc/issue.net} no arquivo \texttt{/etc/ssh/sshd\_config}.
+
+Reiniciei o serviço: \texttt{systemctl restart ssh}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{aplicando a regra que faz mais sentido.png}
+    \caption{Aplicando a regra do banner}
+    \label{fig:lynis_apply}
+\end{figure}
+
+Para comprovar o funcionamento, realizei um novo acesso via SSH a partir da máquina Kali Linux.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{testando a regra que faz mais sentido.png}
+    \caption{Testando o banner no acesso SSH}
+    \label{fig:lynis_test}
+\end{figure}
+
+\subsubsection{Hardening de SSH}
+
+O SSH é a porta de entrada para a administração remota, o que o torna o alvo principal de ataques automatizados na internet. A configuração padrão dele costuma ser permissiva. O objetivo dessa última atividade foi blindar esse acesso em duas fases: primeiro, restringindo os parâmetros básicos de conexão; depois, desativando o uso de senhas e forçando a autenticação por chaves criptográficas.
+
+\textbf{Fase 1 - Ajuste de Parâmetros Básicos}
+
+Alterei o arquivo de configuração principal: \texttt{/etc/ssh/sshd\_config}
+
+Mudei a porta padrão de 22 para 2229. Escolhi uma porta fora das sequências óbvias para fugir de scanners de rede básicos.
+
+Bloqueei o login direto com o usuário administrador (\texttt{PermitRootLogin no}). Assim, o atacante precisa descobrir o nome do meu usuário comum antes de sequer tentar adivinhar uma senha.
+
+Limitei as tentativas de erro para 3 (\texttt{MaxAuthTries 3}) e o tempo limite para digitar a senha em 30 segundos (\texttt{LoginGraceTime 30}).
+
+O ponto crítico dessa etapa foi a integração com a defesa ativa: como mudei a porta do SSH para 2229, precisei editar o arquivo do Fail2Ban (\texttt{/etc/fail2ban/jail.local}) e alterar a porta de monitoramento dele para 2229 também. Se isso não fosse feito, a defesa ficaria vigiando a porta 22.
+
+Após aplicar as mudanças, reiniciei os serviços e verifiquei que o SSH estava ouvindo na nova porta com o comando \texttt{ss -tulnp | grep ssh}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Captura de tela de 2026-03-28 18-55-26.png}
+    \caption{SSH ouvindo na nova porta}
+    \label{fig:ssh_port}
+\end{figure}
+
+\textbf{Fase 2 - Autenticação Exclusiva por Chaves (Passwordless)}
+
+Substitui as senhas por um par de chaves criptográficas usando o algoritmo Ed25519. Esse é o padrão atual da indústria por gerar chaves menores, mais rápidas para a CPU processar e altamente seguras.
+
+Utilizei o PowerShell no cliente (Windows) para gerar a chave com o comando:
+\texttt{ssh-keygen -t ed25519 -C "admin-win10"}
+
+No servidor Debian criei a pasta \texttt{.ssh} e o arquivo \texttt{authorized\_keys} para o meu usuário (\texttt{perimetro}). Um passo crítico do hardening aqui foram as permissões, pois o SSH recusa a conexão por segurança se a pasta da chave estiver exposta a outros usuários. Apliquei permissão total apenas para o dono na pasta (\texttt{chmod 700}) e permissão estrita de leitura/escrita no arquivo (\texttt{chmod 600}), além de garantir a posse correta com o \texttt{chown}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Captura de tela de 2026-03-28 21-17-08.png}
+    \caption{Permissões e chown}
+    \label{fig:ssh_perms}
+\end{figure}
+
+\clearpage
+Com o arquivo criado, colei a minha chave pública gerada no Windows dentro do \texttt{authorized\_keys} no Debian.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Captura de tela de 2026-03-28 21-09-10.png}
+    \caption{Nano com a chave colada}
+    \label{fig:ssh_key}
+\end{figure}
+
+Para fechar a porta definitivamente para invasores, abri o \texttt{sshd\_config} mais uma vez e desativei a autenticação por senha:
+\texttt{PasswordAuthentication no}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{password authentic no.png}
+    \caption{Desativação da autenticação por senha}
+    \label{fig:ssh_no_pass}
+\end{figure}
+
+\clearpage
+Reiniciei o serviço SSH e fui para o teste de fogo final no PowerShell do Windows, acessando o servidor pela nova porta:
+\texttt{ssh -p 2229 perimetro@172.16.0.198}
+
+O resultado foi o acesso imediato. O servidor validou a minha chave criptográfica, não me pediu nenhuma senha e ainda exibiu o banner legal de alerta que havíamos configurado no Lynis. Isso prova que a arquitetura está totalmente segura e operacional.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Captura de tela de 2026-03-28 21-20-17.png}
+    \caption{PowerShell logando direto com a chave e o banner do Lynis}
+    \label{fig:ssh_login}
+\end{figure}
+
+\clearpage
+\section{Prática 2 - Reconhecimento de Superfície de Ataque}
+
+\subsection{Antes da Prática: Preparação do Ambiente}
+
+A preparação do laboratório foi realizada seguindo a arquitetura de rede proposta, utilizando o pfSense como firewall principal para controlar e intermediar o tráfego entre as sub-redes do ambiente. O isolamento físico e lógico foi feito através da criação de redes virtuais customizadas (VMnets) no Virtual Network Editor do VMware.
+
+A máquina virtual do pfSense foi configurada com três interfaces de rede distintas para separar corretamente cada segmento da rede. A interface WAN foi configurada em modo Bridged para permitir acesso à rede externa e internet. A interface LAN foi conectada a uma VMnet isolada compartilhada apenas com a máquina Kali Linux utilizada nas análises. Já a interface DMZ foi conectada em outra VMnet separada, onde ficou a máquina Metasploitable 2.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 15-50-49.png}
+    \caption{Configuração das interfaces de rede da VM pfSense}
+    \label{fig:pfsense_interfaces}
+\end{figure}
+
+Para permitir a comunicação automática entre os dispositivos das redes internas, o serviço DHCP Server foi habilitado nas interfaces LAN e DMZ do pfSense. A rede LAN utilizou o escopo 192.168.1.0/24, enquanto a DMZ foi configurada no escopo 172.16.1.0/24.
+
+A verificação da conectividade foi feita através da tabela DHCP Leases do pfSense, onde foi possível verificar a atribuição dinâmica dos endereços IP aos hosts do laboratório. O Kali Linux recebeu o IP 192.168.1.102 e o Metasploitable 2 recebeu o IP 172.16.1.10.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 16-08-15.png}
+    \caption{DHCP Leases demonstrando os IPs atribuídos}
+    \label{fig:pfsense_dhcp}
+\end{figure}
+
+\subsection{ETAPA 1 – Reconhecimento e Descoberta da Rede}
+
+O objetivo inicial desta etapa foi realizar o Host Discovery (descoberta de ativos) na sub-rede da DMZ. A proposta foi validar diferentes formas de varredura utilizando tanto linha de comando quanto interface gráfica, conforme solicitado na prática.
+
+Com o usuário admin foi executado \texttt{nmap -sn 172.16.1.0/24} no terminal do Kali Linux. Esse parâmetro realiza uma varredura de descoberta utilizando ICMP e pacotes TCP sem executar um scan completo de portas, permitindo identificar rapidamente quais hosts estão ativos na rede. O resultado mostrou o gateway da rede e o alvo principal no IP 172.16.1.10.
+
+Após a descoberta inicial, foi realizado o processo de identificação do sistema operacional através do comando \texttt{sudo nmap -O --osscan-guess 172.16.1.10}.
+
+A flag \texttt{-O} realiza a detecção do sistema operacional através da análise da pilha TCP/IP do host remoto. Já a flag \texttt{--osscan-guess} permite que o Nmap apresente os sistemas operacionais mais prováveis quando não consegue determinar exatamente a versão identificada, situação comum em sistemas Linux antigos como o Metasploitable 2.
+
+Também foi utilizada a interface gráfica Zenmap. Durante os testes realizados no lab do Senac, o alvo utilizava o IP 172.16.1.2. Depois os testes foram repetidos na minha casa, onde o alvo recebeu o IP 172.16.1.10. Essa alteração ocorreu pois o IP do Metasploitable estava fixo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 18-07-07.png}
+    \caption{Descoberta de hosts e identificação de sistema operacional via terminal no Kali Linux.}
+    \label{fig:nmap_os}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-07 21-32-44.png}
+    \caption{Interface Zenmap exibindo a descoberta inicial de serviços}
+    \label{fig:zenmap}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Ativos Identificados na Rede DMZ}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+IP & Hostname & Sistema Operacional & MAC & Vendor & Observações \\ \hline
+172.16.1.1 & pfSense.lan & FreeBSD (pfSense) & - & - & Gateway da DMZ \\ \hline
+172.16.1.10 & - & Linux 2.6.X & - & - & Metasploitable 2 \\ \hline
+\end{tabular}
+\label{tab:ativos_dmz}
+\end{table}
+
+\clearpage
+\subsection{ETAPA 2 – Enumeração}
+
+Diferente da fase inicial de reconhecimento, a enumeração busca identificar serviços ativos, versões e possíveis superfícies de ataque expostas.
+
+\textbf{1 - Métodos e Comparação de Parâmetros}
+
+Inicialmente executei o comando \texttt{nmap -sS -p 21,22,80,445 172.16.1.10}. O parâmetro \texttt{-sS} faz o escaneamento furtivo SYN Scan, iniciando o handshake TCP sem concluí-lo completamente, reduzindo registros em logs de aplicação. A opção \texttt{-p} foi utilizada para direcionar a análise para portas específicas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 18-40-52.png}
+    \caption{Execução de SYN Scan direcionado}
+    \label{fig:nmap_syn}
+\end{figure}
+
+Também realizei o escaneamento evasivo utilizando o comando \texttt{nmap -sX -Pn -T5 172.16.1.10}. O parâmetro \texttt{-sX} ativa simultaneamente as flags FIN, PSH e URG, técnica conhecida como Xmas Scan. Durante a análise, várias portas retornaram o estado open, indicando ausência de resposta aos pacotes enviados. Esse comportamento é comum em sistemas Linux e pode indicar portas abertas.
+
+Em seguida realizei uma varredura UDP através do comando \texttt{nmap -sU -T5 172.16.1.10}. Durante os testes foram identificados serviços importantes como DNS na porta 53.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 18-29-14.png}
+    \caption{Varredura UDP identificando serviços}
+    \label{fig:nmap_udp}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Enumeração de Serviços}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Porta} & \textbf{Estado} & \textbf{Serviço} & \textbf{Versão} & \textbf{Evidência} & \textbf{Risco} \\ \hline
+21/tcp & open & ftp & - & - & Crítico \\ \hline
+22/tcp & open & ssh & - & - & Médio \\ \hline
+80/tcp & open & http & - & - & Alto \\ \hline
+445/tcp & open & smb & - & - & Alto \\ \hline
+\end{tabular}
+\label{tab:enumeracao_servicos}
+\end{table}
+
+\subsection{ETAPA 3 – Enumeração Focada nos Serviços}
+
+Nessa etapa utilizei o mecanismo de scripts do Nmap para automatizar a identificação de vulnerabilidades conhecidas nos serviços detectados anteriormente.
+
+O comando executado foi: \texttt{sudo nmap -sV --script vuln 172.16.1.10}
+
+A flag \texttt{-sV} foi utilizada para identificar as versões dos serviços, permitindo relacionar os softwares encontrados com possíveis vulnerabilidades conhecidas. Já o parâmetro \texttt{--script vuln} executa scripts da categoria de vulnerabilidades do NSE, realizando testes automáticos em busca de falhas conhecidas. Salvei o resultado em um arquivo txt chamado cve.txt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 18-58-53.png}
+    \caption{Resultado do NSE identificando múltiplas vulnerabilidades}
+    \label{fig:nmap_nse}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Vulnerabilidades Identificadas}
+\begin{tabular}{|p{3cm}|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Serviço} & \textbf{Descoberta} & \textbf{Evidência} & \textbf{Impacto} \\ \hline
+FTP (vsftpd 2.3.4) & Backdoor conhecido presente na versão & State: VULNERABLE & Crítico: RCE \\ \hline
+IRC (UnrealIRCd) & Detecção de versão trojanizada na porta 6667 & Looks like trojaned version & Crítico: RCE \\ \hline
+Apache (2.2.8) & Identificação de múltiplas vulnerabilidades & CVE-2026-28780 e CVE-2024-38476 & Alto: DoS / Vazamento \\ \hline
+Java RMI & Configuração insegura permitindo RCE & rmi-vuln-classloader: VULNERABLE & Crítico: RCE \\ \hline
+\end{tabular}
+\label{tab:vulnerabilidades_nse}
+\end{table}
+
+\clearpage
+\subsection{ETAPA 4 – Correlação com CVE/CWE}
+
+Após o mapeamento automatizado das vulnerabilidades na DMZ, utilizei o \texttt{msfconsole} no Kali para fazer a correlação entre os serviços identificados e os exploits disponíveis na ferramenta. O objetivo desta etapa foi validar as vulnerabilidades encontradas e identificar os respectivos códigos CVE e CWE.
+
+Para cada serviço crítico identificado no arquivo cve.txt, foram executadas buscas dentro do terminal do Kali Linux utilizando os comandos \texttt{search} e \texttt{info}.
+
+O comando \texttt{search} foi utilizado para localizar módulos compatíveis. O comando \texttt{info} permitiu visualizar detalhes técnicos dos módulos encontrados, incluindo referências externas, data de divulgação, nível de confiabilidade do exploit e os códigos CVE/CWE.
+
+\textbf{Caso 1 – Backdoor no serviço vsFTPd (Porta 21)}
+
+A busca pelo termo vsftpd retornou o módulo \texttt{exploit/unix/ftp/vsftpd\_234\_backdoor}, classificado como Excellent em termos de confiabilidade dentro do Metasploit.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 19-28-22.png}
+    \caption{Pesquisa no Metasploit identificando exploit compatível com o vsFTPd}
+    \label{fig:msf_vsftpd}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 19-28-41.png}
+    \caption{Detalhamento do módulo relacionando a vulnerabilidade CVE-2011-2523}
+    \label{fig:msf_vsftpd_info}
+\end{figure}
+
+\textbf{Caso 2 – Backdoor no serviço UnrealIRCd (Porta 6667)}
+
+Também foi identificado um exploit compatível com a versão trojanizada do UnrealIRCd 3.2.8.1, permitindo execução remota de comandos através de modificações maliciosas inseridas no código-fonte original.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 19-43-20.png}
+    \caption{Localização do exploit relacionado ao UnrealIRCd trojanizado.}
+    \label{fig:msf_unreal}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-10 19-43-23.png}
+    \caption{Metadados do exploit relacionando a falha CVE-2010-2075.}
+    \label{fig:msf_unreal_info}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Correlação Técnica de Vulnerabilidades com base no arquivo cve.txt}
+\begin{tabular}{|p{2.3cm}|p{2cm}|p{3.8cm}|p{2.5cm}|p{2cm}|p{2cm}|}
+\hline
+\textbf{Serviço} & \textbf{Versão} & \textbf{Vulnerabilidade} & \textbf{CVE} & \textbf{CWE} & \textbf{Severidade} \\ \hline
+vsFTPd & 2.3.4 & Backdoor Command Execution & CVE-2011-2523 & CWE-284 & Crítica \\ \hline
+UnrealIRCd & 3.2.8.1 & Trojaned Version Backdoor & CVE-2010-2075 & CWE-94 & Crítica \\ \hline
+PostgreSQL & 8.3.0 -- 8.3.7 & SSL/TLS MITM & CVE-2014-0224 & CWE-310 & Alta \\ \hline
+Java RMI & N/D & Remote Code Execution (RCE) & N/D & CWE-94 & Crítica \\ \hline
+Samba & 3.X & Remote Code Execution & CVE-2007-2447 & CWE-78 & Crítica \\ \hline
+\end{tabular}
+\label{tab:correlacao_cve}
+\end{table}
+
+\subsection{ETAPA 5 – Análise da Superfície de Ataque}
+
+Nesta etapa realizei uma análise da superfície de ataque identificada durante as fases anteriores, considerando os serviços expostos, vulnerabilidades encontradas e o impacto causado.
+
+\textbf{Visão Geral da Superfície de Ataque}
+
+Durante as varreduras foram identificados diversos serviços ativos no servidor Metasploitable 2. A quantidade de portas abertas e serviços expostos aumenta significativamente a superfície de ataque do ambiente. Também foi observado que, durante esta etapa do laboratório, não existiam regras restritivas aplicadas no pfSense entre as redes. Foram encontrados serviços inseguros como Telnet (porta 23) e o Bindshell presente na porta 1524, permitindo acesso remoto sem mecanismos adequados de proteção.
+
+\textbf{Serviços Legados e Classificação de Riscos}
+
+Também foram identificados protocolos obsoletos (rsh, rlogin e rexec) que realizam transmissão sem criptografia. A vulnerabilidade mais crítica foi o backdoor no vsFTPd 2.3.4 (CVE-2011-2523) e a presença do Bindshell na porta 1524.
+
+\textbf{Impactos Potenciais no Ambiente}
+
+Um invasor poderia utilizar o host comprometido como ponto intermediário para atingir outros dispositivos da rede. Também foram identificadas vulnerabilidades web (SQL Injection), que permitiriam acesso indevido a dados.
+
+\subsection{ETAPA 6 – Relatório Técnico}
+
+Este relatório consolida os principais resultados obtidos durante a enumeração no ativo 172.16.1.10 localizado na DMZ.
+
+\textbf{1. Metodologia Aplicada}
+
+Foram utilizadas ferramentas de varredura e enumeração (Nmap com \texttt{--script vuln}) para mapeamento e identificação de falhas automatizadas.
+
+\textbf{2. Principais Diagnósticos da Enumeração}
+
+O servidor utiliza versões antigas de serviços conhecidos (vsFTPd 2.3.4, Apache 2.2.8 e ISC BIND 9.4.2), serviços de acesso inseguros (Telnet) e vulnerabilidades web estruturais (SQLi).
+
+\begin{table}[H]
+\centering
+\caption{Vulnerabilidades Identificadas Durante a Enumeração}
+\small
+\begin{tabular}{|p{0.7cm}|p{3cm}|p{2cm}|p{2.5cm}|p{1.5cm}|p{5cm}|}
+\hline
+\textbf{ID} & \textbf{Vulnerabilidade} & \textbf{CVE} & \textbf{Serviço} & \textbf{Impacto} & \textbf{Evidência} \\ \hline
+1 & Backdoor RCE & CVE-2011-2523 & FTP (vsFTPd) & Crítico & State: VULNERABLE \\ \hline
+2 & RCE no OpenSSH & CVE-2023-38408 & SSH & Alto & CVE-2023-38408 9.8 \\ \hline
+3 & Falhas críticas no DNS & CVE-2008-0122 & DNS (BIND) & Crítico & CVE-2008-0122 10.0 \\ \hline
+4 & SQL Injection (SQLi) & N/D & HTTP (Apache) & Alto & Possible sqli for queries \\ \hline
+5 & Comunicação clara & N/D & Telnet & Alto & 23/tcp open telnet \\ \hline
+\end{tabular}
+\label{tab:vulnerabilidades_enum}
+\end{table}
+
+\subsection{ETAPA 7 - Recomendações para a Organização}
+
+\textbf{1. Atualizações} \\
+Recomenda-se a atualização de todos os softwares em estado de End-of-Life, como vsFTPd, Apache e ISC BIND, substituindo-os por versões atuais suportadas.
+
+\textbf{2. Hardening} \\
+Desativar protocolos inseguros de texto claro (Telnet, rlogin/rsh). Para o OpenSSH, desabilitar acesso root direto, alterar a porta padrão e forçar autenticação via chaves Ed25519.
+
+\textbf{3. Segmentação de Rede e Controle de Perímetro} \\
+Implementar regras restritivas no firewall limitando a comunicação inter-VLAN. A interface DMZ deve operar com política Default Deny, autorizando somente serviços expostos propositalmente.
+
+\subsection{Prática de Firewall (pfSense)}
+
+Nesta etapa, o objetivo foi aplicar controles de segurança de perímetro utilizando o pfSense para proteger o servidor Metasploitable 2 na DMZ.
+
+\textbf{1. Aplicação de Regras Restritivas (Política Default Deny)}
+
+A regra padrão da interface LAN (Default allow LAN to any) foi removida. O firewall passou a bloquear todo o tráfego inicialmente, permitindo apenas conexões explicitadas.
+
+\textbf{2. Comunicação Mínima da LAN para a DMZ}
+
+Foram criadas regras permitindo tráfego restrito ao IP do Metasploitable 2:
+\begin{itemize}
+    \item ICMP (Ping)
+    \item TCP 80 (HTTP)
+    \item TCP 22 (SSH)
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-12 14-14-08.png}
+    \caption{Regras da LAN aplicadas no pfSense}
+    \label{fig:pfsense_lan_rules}
+\end{figure}
+
+\textbf{3. Publicação Controlada para a WAN (Port Forwarding)}
+
+Para disponibilizar os serviços para acesso externo, o NAT foi configurado para redirecionar conexões HTTP e SSH da interface WAN para a DMZ, isolando os serviços vulneráveis.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-12 14-31-48.png}
+    \caption{Configuração de NAT / Port Forward}
+    \label{fig:pfsense_nat}
+\end{figure}
+
+\textbf{4. Testes Realizados}
+
+\textbf{A. Validando o Acesso Externo (NAT):} A partir da WAN, foi possível acessar a aplicação web e o SSH pelas portas expostas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-12 14-09-34.png}
+    \caption{Acesso HTTP via NAT}
+    \label{fig:pfsense_test_http}
+\end{figure}
+
+\textbf{B. Validando a Comunicação na LAN:} Pings, HTTP e SSH fluíram de forma autorizada.
+\textbf{C. Validando Bloqueio:} Serviços vulneráveis (FTP, Telnet) foram interceptados com sucesso pela tabela do firewall.
+
+\textbf{D. Comportamento: Block vs Reject} \\
+Na ação Block, os pacotes são descartados silenciosamente (Status \texttt{filtered} no Nmap). Na ação Reject, o firewall envia RST de volta (Status \texttt{closed} no Nmap).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-12 17-53-59.png}
+    \caption{Nmap reportando porta FILTERED após Block}
+    \label{fig:pfsense_filtered}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica2/Captura de tela de 2026-05-12 17-55-25.png}
+    \caption{Nmap reportando porta CLOSED após Reject}
+    \label{fig:pfsense_closed}
+\end{figure}
+
+\section{Atividade 3 - Implementação de IDPS (Suricata) e Bloqueador de Conteúdo (pfBlockerNG)}
+
+\subsection{Bloqueador de Conteúdo (pfBlockerNG)}
+
+Nesta etapa, o objetivo foi implementar restrições de acesso utilizando listas de bloqueio externas para proteger a rede contra endereços IP maliciosos.
+
+\begin{enumerate}
+\item \textbf{Instalação e Configuração Inicial:} A configuração base foi realizada através do Wizard, definindo as configurações de IP e DNSBL.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{pratica3/Captura de tela de 2026-05-21 20-17-41.png}
+    \caption{Wizard - selecionando interfaces}
+    \label{fig:pfb_wizard}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{pratica3/Captura de tela de 2026-05-21 20-30-28.png}
+    \caption{General Settings com o serviço ativado}
+    \label{fig:pfb_general}
+\end{figure}
+
+\item \textbf{Inclusão de Blocklist Externa:} Foi adicionada uma blocklist externa mantida pelo SERPRO. Na aba IPv4, foi criado um Alias chamado \texttt{IPs\_Maliciosos}. A fonte foi a URL de blocklist do SERPRO, com a ação definida como Deny Both. O processo de atualização foi forçado manualmente (Reload).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{pratica3/Captura de tela de 2026-05-21 21-56-07.png}
+    \caption{Alias IPs\_Maliciosos criado}
+    \label{fig:pfb_alias}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{pratica3/Captura de tela de 2026-05-25 14-43-52.png}
+    \caption{Reload forçado e DNSBL process finalizado}
+    \label{fig:pfb_reload}
+\end{figure}
+
+\item \textbf{Testes e Validação:} Tentativa de acesso via Kali Linux ao IP 192.42.116.108 (listado na blocklist). O pfBlockerNG registrou o bloqueio perfeitamente com a ação de DROP.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{pratica3/Captura de tela de 2026-05-25 15-49-48.png}
+    \caption{Terminal falhando em ping, curl e nmap}
+    \label{fig:pfb_kali_fail}
+\end{figure}
+
+\end{enumerate}
+
+\subsection{Configurações Básicas do IDS/IPS (Suricata)}
+
+O Suricata foi habilitado na interface LAN para detecção e prevenção de intrusões.
+
+\begin{enumerate}
+\item \textbf{Atualizações e Categorias de Regras:} O sistema realizou o download dos pacotes ETOpen Emerging Threats e Snort GPLv2 Community rules. Ativei a categoria \texttt{emerging-scan.rules} para detectar port scans.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{pratica3/Captura de tela de 2026-05-25 16-22-54.png}
+    \caption{Global Settings do Suricata}
+    \label{fig:suri_global}
+\end{figure}
+
+\item \textbf{Detecção vs. Bloqueio Local (Remoção da Pass List):} Para detectar o Kali Linux interno, ajustei a variável \texttt{\$EXTERNAL\_NET} para \texttt{any}. Para efetivar o bloqueio real, editei a configuração da interface LAN definindo a opção IP Pass List como \texttt{none}, removendo a imunidade do IP interno da LAN.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{pratica3/image.png}
+    \caption{Opção none definida em IP pass list}
+    \label{fig:suri_passlist}
+\end{figure}
+\end{enumerate}
+
+\subsection{Construção de Regras Customizadas e Atuação Ativa (Legacy Mode)}
+
+Na aba LAN Rules > custom.rules, foram inseridas regras manuais para monitorar e bloquear ICMP, HTTP e SSH direcionadas à DMZ.
+
+\begin{enumerate}
+\item \textbf{Validação do Bloqueio Ativo:} Os ataques disparados resultaram em bloqueio, com o IP do Kali sendo movido imediatamente para a aba Blocks do Suricata.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{pratica3/eeses.png}
+    \caption{Legacy Mode - IP do Kali bloqueado no Suricata}
+    \label{fig:suri_legacy_block}
+\end{figure}
+
+\item \textbf{Por que alertas continuam ocorrendo em IPs bloqueados?} \\
+No Modo Legacy, o IDS copia os pacotes da placa em tempo real. Ele detecta a intenção de ataque e gera o alerta, mas ao tentar repassar, o firewall consulta a tabela \texttt{snort2c} e destrói o pacote antes de cruzar a rede.
+
+\item \textbf{Gerenciamento via Shell (snort2c):} O Suricata insere IPs na tabela dinâmica \texttt{snort2c}. O controle no terminal foi feito com \texttt{pfctl -t snort2c -T show} e \texttt{pfctl -t snort2c -T flush}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{pratica3/imagdf43e.png}
+    \caption{Shell demonstrando os comandos pfctl no snort2c}
+    \label{fig:suri_shell}
+\end{figure}
+\end{enumerate}
+
+\subsection{Testes Avançados: Legacy Mode vs. Inline Mode}
+
+A configuração da LAN foi alterada para o modo Inline IPS (utilizando o framework netmap).
+
+\begin{enumerate}
+\item \textbf{Adaptação de Regras (Ação DROP):} O modo Inline não depende de tabelas. Ele exige descarte direto nas regras, por isso troquei a diretiva \texttt{alert} por \texttt{drop}.
+
+\item \textbf{Diferenças Arquiteturais:} \\
+\textbf{Modo Legacy:} Bloqueio retroativo que bane o IP inteiro do atacante através do \texttt{snort2c}. \\
+\textbf{Modo Inline:} Intercepta a placa ativamente. Destrói cirurgicamente apenas o pacote malicioso (DROP), sem isolar o atacante por completo, prevenindo falsos positivos prejudiciais à rede.
+\end{enumerate}
+
+\clearpage
+\section{Conclusão}
+
+A prática mostrou como a segurança em camadas funciona na rotina de administração de infraestrutura. Na primeira parte, foi possível endurecer o servidor Debian com ajustes de sysctl, monitoramento com Fail2Ban, auditoria via Lynis e blindagem no SSH por chaves Ed25519. Essas medidas mitigaram as ameaças internas e locais.
+
+Na segunda parte, a configuração do pfSense limitou o fluxo de dados através do Default Deny e da publicação enxuta via Port Forwarding, provando que o controle de perímetro é decisivo para preservar uma DMZ vulnerável. 
+
+A terceira etapa elevou o nível de proteção introduzindo defesas ativas de borda. A mitigação por geolocalização e reputação no pfBlockerNG bloqueou ameaças amplas diretamente na entrada da WAN, enquanto o Suricata inspecionou o tráfego em tempo real. A transição da arquitetura Legacy para o modo Inline evidenciou o salto técnico do bloqueio genérico de IPs para um descarte cirúrgico de pacotes nocivos (via Netmap), assegurando a resiliência do sistema sem comprometer o tráfego legítimo. O conjunto das três atividades confirma que a confiabilidade corporativa não se adquire com ferramentas isoladas, mas sim por arquitetura estruturada.
+
+\end{document}

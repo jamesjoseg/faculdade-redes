@@ -1,0 +1,577 @@
+\UseRawInputEncoding
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{sbc-template}
+\sloppy
+\overfullrule=0pt
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{parskip}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    commentstyle=\color{teal},
+    tabsize=2,
+    showstringspaces=false
+}
+
+\title{Implementação de uma Pipeline DevOps com Infraestrutura como Código, Contêineres e CI/CD}
+\author{James José Gonçalves\inst{1}}
+\address{Centro Universitário Senac Pelotas\\
+  R. Gonçalves Chaves, 602 - Centro, Pelotas -- RS\\
+  \email{jamesjoseg@gmail.com}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The report presents the practical implementation of a DevOps pipeline, focusing on the automation and integration of infrastructure and development. The laboratory uses Vagrant for the initial provisioning of virtual machines via infrastructure as code, and Git alongside GitHub for secure file versioning. Server orchestration and configuration were automated with Ansible, adopting the idempotency principle to standardize the environment. Next, the web application was packaged and executed in containers using Docker and Docker Compose. The project also integrated SonarQube to perform static analysis and enforce code quality governance. Finally, the entire Continuous Integration and Delivery flow was centralized by Jenkins, proving the effectiveness of the DevOps culture in agile and automated software delivery.
+\end{abstract}
+
+\begin{resumo}
+O relatório apresenta a implementação prática de uma esteira DevOps, com foco na automação e integração de infraestrutura e desenvolvimento. O laboratório utiliza Vagrant para o provisionamento inicial de máquinas virtuais via infraestrutura como código e Git em conjunto com GitHub para o versionamento seguro dos arquivos. A orquestração e configuração dos servidores foram automatizadas com Ansible, adotando o princípio de idempotência para padronizar o ambiente. Em seguida, a aplicação web foi empacotada e executada em contêineres utilizando Docker e Docker Compose. O projeto também integrou o SonarQube para realizar a análise estática e aplicar a governança de qualidade do código. Por fim, todo o fluxo de Integração e Entrega Contínuas foi centralizado pelo Jenkins, provando a eficácia da cultura DevOps na entrega ágil e automatizada de software.
+\end{resumo}
+
+\clearpage
+\section{Introdução}
+\vspace{0.5cm}
+
+O DevOps não é apenas uma ferramenta, mas uma metodologia de trabalho que integra as equipes de desenvolvimento de software (Dev) e operações de infraestrutura (Ops). Essa integração é fundamental porque elimina os tradicionais "silos" de comunicação, permitindo que as equipes trabalhem em conjunto para criar um ciclo de entrega contínua, reduzindo conflitos e garantindo softwares mais rápidos, seguros e estáveis para o negócio.
+
+Para que essa cultura funcione na prática, o uso de certas ferramentas e abordagens é indispensável:
+
+\begin{itemize}
+ \item Automação e Pipelines: Reduzem tarefas manuais repetitivas, unindo testes, builds e deploys em um fluxo contínuo e confiável.
+ \item Versionamento: Permite rastrear o histórico completo de modificações do projeto, facilitando a colaboração em equipe e possibilitando reverter códigos rapidamente em caso de falhas.
+ \item Infraestrutura como Código (IaC): Substitui a configuração manual de servidores por scripts automatizados, garantindo a padronização, controle de versão e reprodutibilidade dos ambientes.
+ \item Contêineres: Isolam a aplicação com todas as suas dependências em ambientes leves, garantindo portabilidade e eliminando o clássico problema do "funciona na minha máquina".
+ \item Análise de Código: Verifica vulnerabilidades, bugs e manutenibilidade de forma automatizada, funcionando como um fiscal de qualidade antes da entrega do software.
+\end{itemize}
+
+O objetivo das práticas realizadas durante esta disciplina foi vivenciar esse ecossistema, implementando e gerenciando pipelines de entrega de software de forma automatizada, aplicando técnicas de IaC e contêineres para garantir a agilidade e qualidade na implantação de sistemas.
+ 
+\clearpage
+
+\section{Desenvolvimento}
+
+\subsection{Atividade com Vagrant}
+
+O Vagrant é um utilitário de linha de comando utilizado para gerenciar o ciclo de vida de máquinas virtuais. Na disciplina, ele foi utilizado para implementar a Infraestrutura como Código (IaC), permitindo criar um ambiente de desenvolvimento padronizado, reprodutível e automatizado. A gestão desse ambiente é feita através de comandos: usamos vagrant init para criar o arquivo base, vagrant up para construir e ligar a máquina, vagrant status para checar o estado, e vagrant ssh para acesso remoto ao terminal. Também utilizamos vagrant halt para desligamento, vagrant reload para aplicar novas configurações e vagrant destroy para apagar o ambiente.
+
+Nessa prática, foi configurada uma única máquina virtual atuando como servidor web. A box (imagem base do sistema operacional) escolhida foi a generic/rocky9. Como o objetivo era apenas expor o serviço web localmente, não foi configurado hostnames ou IPs estáticos privados; em vez disso, foi utilizado o redirecionamento de portas. Todo o tráfego da porta 8080 da máquina hospedeira (host, IP 127.0.0.1) foi redirecionado para a porta 80 da máquina virtual.
+
+O provider (software de virtualização) escolhido para executar a máquina foi o libvirt (KVM). O KVM atua nativamente no kernel do Linux, garantindo altíssima performance.
+
+Toda essa infraestrutura foi declarada no arquivo Vagrantfile. Nele, foi definido os recursos físicos (1024 MB de RAM e 2 vCPUs) e desativei totalmente o suporte gráfico e de vídeo \verb|(graphics_type e video_type como "none")| para rodar a máquina de forma transparente e economizar recursos do host. Abaixo, o código utilizado:
+
+\begin{lstlisting}[title={Vangratfile Código}]
+Vagrant.configure("2") do |config|
+  config.vm.box = "generic/rocky9"
+  config.vm.synced_folder ".", "/vagrant", type: "rsync"
+  config.vm.network "forwarded_port", guest: 80, host: 8080, host_ip: "127.0.0.1"
+  
+  config.vm.provider "libvirt" do |libvirt|
+    libvirt.memory = 1024
+    libvirt.cpus = 2
+    libvirt.graphics_type = "none"
+    libvirt.video_type = "none"
+  end
+  
+  config.vm.provision "shell", path: "provision.sh"
+end
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints/vgl.png}
+    \caption{Arquivo Vagrantfile}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints/cdsc434s1.png}
+    \caption{vagrant status}
+    \label{fig:placeholder}
+\end{figure}
+
+Além da infraestrutura, configurei o sincronismo de pastas utilizando o tipo rsync e automatizei a instalação do sistema com o arquivo provision.sh. Esse script em Bash foi executado no primeiro boot da máquina para instalar o servidor web Apache (httpd), copiar os arquivos HTML do diretório sincronizado (/vagrant/html/) para a pasta do servidor e liberar a porta HTTP no firewall (firewalld).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints/asddddddd33.png}
+    \caption{Arquivo provision.sh}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints/dasfef3333f3.png}
+    \caption{Navegador acessando a porta 80}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Atividade com Git e GitHub}
+
+O Git é um sistema de controle de versão distribuído utilizado para gerenciar mudanças em arquivos e projetos. No contexto DevOps, versionar a Infraestrutura como Código (IaC) é imprescindível para manter um histórico completo das modificações, evitar a perda de código e permitir a reversão rápida do sistema em caso de falhas.
+
+A arquitetura do Git opera com dois ambientes principais. O repositório local reside na máquina física do desenvolvedor, permitindo o trabalho offline com o histórico completo de versões, enquanto o repositório remoto (como o GitHub) atua como um backup distribuído na nuvem, facilitando a colaboração.
+
+O fluxo de versionamento baseia-se em conceitos fundamentais:
+\begin{itemize}
+\item Commit: O ato de registrar e salvar uma nova versão (ou snapshot) das alterações no repositório local.
+\item Push: O comando utilizado para enviar as alterações locais para o servidor remoto.
+\item Pull: O comando que recupera dados remotos e atualiza o repositório local.
+\item Branch: Uma linha de desenvolvimento separada da principal (ramificação), que permite trabalhar em novas funcionalidades em paralelo sem quebrar o código principal.
+\end{itemize}
+
+\vspace{1em}
+\noindent\textbf{Relato Prático do Laboratório}
+
+Antes de iniciar o versionamento, a preparação do ambiente foi realizada com a instalação do utilitário (sudo apt install git) e a configuração da identidade global (git config --global user.name e user.email). Para garantir uma comunicação segura e autenticada com o GitHub, chaves SSH foram geradas utilizando o algoritmo moderno ED25519 (ssh-keygen -t ed25519) e a conexão foi testada com sucesso via terminal (ssh -T git@github.com).
+
+O repositório foi inicializado com o comando git init diretamente no diretório ansible-lab, com o objetivo de versionar as infraestruturas do Vagrant e do Ansible em conjunto. Durante a primeira tentativa de adicionar os arquivos para a área de preparação (git add .), ocorreu um problema clássico: o sistema tentou versionar os discos pesados das máquinas virtuais localizados na pasta oculta .vagrant, o que travou a memória. A solução aplicada foi a criação de um arquivo .gitignore para excluir essas pastas e focar estritamente no código.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints/image3333.png}
+    \caption{Comando git status demonstrando o arquivo .gitignore e os arquivos de configuração aguardando o commit.}
+    \label{fig:placeholder}
+\end{figure}
+
+Com o ambiente ajustado, o primeiro commit do projeto foi registrado com sucesso na linha do tempo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints/imasasage.png}
+    \caption{Registro do primeiro commit do projeto no repositório local.}
+    \label{fig:placeholder}
+\end{figure}
+
+Para simular um fluxo de trabalho DevOps real, foi criada uma branch paralela denominada feature-ansible. Dentro dessa ramificação, um playbook de teste (teste.yml) foi desenvolvido e comitado de forma isolada. Após a conclusão da funcionalidade, o ambiente foi retornado para a ramificação principal (master) e o comando git merge foi executado para integrar o novo playbook à base de código principal.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints/asasassss.png}
+    \caption{Criação de branch paralela (feature-ansible), adição de funcionalidade e execução de merge com a branch master.}
+    \label{fig:placeholder}
+\end{figure}
+
+Na etapa final de sincronização com o GitHub, um repositório em branco foi criado na plataforma. Foi utilizado o comando git remote set-url origin para apontar para o túnel SSH (git@github.com...). Após este ajuste, o comando git push funcionou com sucesso, espelhando o laboratório local na nuvem.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints/imagwd1e.png}
+    \caption{GitHub}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Atividade com Ansible}
+
+A Infraestrutura como Código (IaC) é o processo de gerenciar e provisionar ambientes computacionais por meio de arquivos de definição legíveis por máquina, substituindo configurações manuais e interativas. Dentro deste contexto, o Ansible destaca-se como uma plataforma open-source de automação de TI que gerencia configurações e realiza o deploy de aplicações de forma declarativa e padronizada.
+
+Um dos maiores diferenciais do Ansible é a sua arquitetura agentless (sem agente). Em vez de exigir a instalação de softwares ou agentes adicionais nos servidores alvo, ele utiliza o protocolo SSH padrão do sistema operacional para enviar e executar comandos, reduzindo a sobrecarga de manutenção.
+
+Essa arquitetura é dividida em dois componentes principais:
+\begin{itemize}
+\item Control Node: É a máquina central ("cérebro") onde o utilitário do Ansible é instalado e de onde os comandos e automações são disparados. No laboratório, esse papel foi exercido pela máquina control-node (IP 192.168.1.2).
+\item Managed Hosts: São os servidores remotos gerenciados pelo Ansible. Foi provisionado as máquinas app01 (IP 192.168.1.3, atuando como servidor de aplicação) e db01 (IP 192.168.1.4, atuando como servidor de banco de dados).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints2/dqdwd.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+\vspace{1em}
+\noindent\textbf{Comunicação SSH (Zero-Touch)}
+
+Para que o Control Node saiba quais máquinas deve administrar, foi utilizado o Inventário (/etc/ansible/hosts). Este arquivo agrupa os servidores de forma lógica, permitindo direcionar automações específicas. Configurei o inventário dividindo os IPs estáticos nos grupos [apps] e [dbs].
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints2/sdsdsdq.png}
+    \caption{Configuração do arquivo de inventário Ansible}
+    \label{fig:placeholder}
+\end{figure}
+
+A comunicação entre os nós exige autenticação segura. Para transcender o modelo manual de exportação de chaves, implementei um mecanismo avançado de Zero-Touch Provisioning no laboratório. O script de provisionamento do control-node foi configurado para gerar automaticamente uma chave criptográfica ED25519 (ssh-keygen -t ed25519) e disponibilizá-la via diretório compartilhado.
+
+As máquinas alvo (app01 e db01) foram programadas via provision.sh para coletar essa chave pública durante a inicialização e injetá-la no arquivo \verb|authorized_keys|. Adicionalmente, automatizei a injeção do parâmetro \verb|host_key_checking| = False no arquivo ansible.cfg. O resultado foi um cluster \verb|100%| autônomo, sem necessidade de intervenção humana no estabelecimento da confiança SSH. Com isso pronto, testei a comunicação através do comando: ansible all -m ping.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints2/asdd2.png}
+    \caption{Teste de conectividade SSH}
+    \label{fig:placeholder}
+\end{figure}
+
+\vspace{1em}
+\noindent\textbf{Automação, Playbooks e Idempotência}
+
+O Ansible ajuda a automatizar configurações que antes seriam feitas manualmente através de Playbooks, que são arquivos escritos em formato YAML. O grande poder desses Playbooks reside na idempotência. A idempotência é a capacidade de executar uma tarefa várias vezes e sempre obter o mesmo resultado final, garantindo que o sistema atinja o estado desejado sem causar efeitos colaterais caso a automação seja reexecutada.
+
+Abaixo apresento um trecho de código YAML utilizado no laboratório para padronizar o servidor de aplicação:
+
+\begin{lstlisting}[title={código YAML}]
+- name: Configurar servidor
+  hosts: app01
+  become: yes
+  tasks:
+    - name: Instalar pacote
+      dnf:
+        name: httpd
+        state: present
+\end{lstlisting}
+
+No laboratório, a orquestração foi dividida em Roles e Playbooks específicos. Primeiro, foi executado a role configuracao-default-so, responsável por padronizar todos os hosts, instalando pacotes base como o utilitário git e configurando o firewalld. 
+
+Em seguida, foi aplicado o playbook db.yaml no db01. Ele automatizou a instalação do banco de dados MariaDB, criou o banco de dados notes e o usuário notesapp com a senha queridoaluno definida através de variáveis do Ansible.
+
+Por fim, o fluxo manual de deploy foi totalmente substituído pelo playbook app.yaml no host app01. Este script orquestrou as seguintes tarefas de forma idempotente:
+
+\begin{enumerate}
+\item Instalação do ambiente de execução Java
+\item Transferência do pacote compilado (.jar da aplicação) do control-node para o diretório /opt/easynotes no servidor alvo.
+\item Injeção do arquivo application.properties.
+\item Criação de um Daemon Linux (Serviço systemd), garantindo que a aplicação inicie automaticamente e possua políticas de auto-restart.
+\item Liberação das portas HTTP adequadas (80/8080) no firewalld.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints2/image.png}
+    \caption{Print dos arquivos db.yml utilizados}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints2/asassd.png}
+    \caption{Log de execução do playbook via comando ansible-playbook, demonstrando as tarefas marcadas como "ok" e "changed"}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints2/imdasd3age.png}
+    \caption{serviço (MariaDB) rodando ativamente após o provisionamento (Active: active running)}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints2/wawww.png}
+    \caption{Play book app.yml utilizados}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Atividade com Docker e Docker Compose}
+
+O Docker é uma plataforma open-source de containerização que permite empacotar uma aplicação e todas as suas dependências (bibliotecas, frameworks e configurações) em uma unidade padronizada. Essa tecnologia resolve definitivamente o clássico problema do "funciona na minha máquina". Ao garantir que o ambiente de execução seja idêntico e isolado em qualquer lugar - seja no notebook do desenvolvedor, em um servidor local ou na nuvem , o Docker facilita a portabilidade e torna os processos de Integração e Entrega Contínuas (CI/CD) mais ágeis.
+
+Para compreender a arquitetura do Docker, é fundamental diferenciar dois conceitos centrais:
+
+\begin{itemize}
+\item Imagem (Image): É um modelo estático, imutável e de apenas leitura que contém o código-fonte e as ferramentas necessárias para a aplicação. Funciona como a "planta" ou o "molde" do sistema.
+\item Container: É a instância viva e em execução de uma imagem. Ao contrário das máquinas virtuais (VMs), que virtualizam o hardware e exigem um sistema operacional completo para cada instância, os containers compartilham o kernel do sistema operacional da máquina hospedeira (Host), tornando-os extremamente leves e rápidos.
+\end{itemize}
+
+A construção de imagens personalizadas é realizada através do Dockerfile, um arquivo de texto que contém instruções sequenciais. No meu desenvolvimento, a estrutura típica de um Dockerfile para Node.js, por exemplo, segue estas instruções:
+
+\begin{itemize}
+\item FROM node:20-alpine: Define a imagem base leve do Alpine Linux com Node.js.
+\item WORKDIR /app: Define o diretório de trabalho interno do container.
+\item COPY package*.json ./: Copia os arquivos de dependências do host para o container.
+\item RUN npm install: Executa a instalação das dependências durante o build da imagem.
+\item COPY . .: Copia o restante do código da aplicação.
+\item EXPOSE 3000: Documenta a porta que a aplicação utiliza internamente.
+\item CMD ["npm", "start"]: Define o comando executável padrão ao iniciar o container.
+\end{itemize}
+
+\vspace{1em}
+\noindent\textbf{Docker Compose e Administração de Containers}
+
+Enquanto o comando docker run -d -p 8080:8080 nome-da-imagem é útil para subir uma única aplicação, o gerenciamento manual torna-se inviável em sistemas complexos. Para isso, utilizamos o Docker Compose. Ele é uma ferramenta de orquestração local que permite definir e executar aplicações multi-container através de um único arquivo declarativo YAML (docker-compose.yml). Com comandos simples como docker compose up -d (para iniciar tudo em segundo plano) e docker compose down (para parar e remover), ele automatiza a criação de redes, volumes e a ordem de inicialização dos serviços.
+
+Além do Compose, o ciclo de vida dos containers no dia a dia é administrado por comandos essenciais: docker ps e docker ps -a (para listar containers ativos e parados), docker images (para listar imagens locais), docker stop ID (para parar uma execução), docker rm ID (para remover um container) e docker logs ID (para análise de erros).
+
+\vspace{1em}
+\noindent\textbf{Relato Prático: Laboratório "registro-aula"}
+
+Nesta prática, implementamos uma arquitetura de microserviços completa denominada registro-aula. A base da minha aplicação web era em Node.js. Para ela, construímos uma imagem local executando docker build -t a partir do meu arquivo app.dockerfile, que utilizou a imagem base node:20.3.0-alpine3.18.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints3/image.png}
+    \caption{Arquivo app.dockerfile demonstrando as instruções de construção da imagem da aplicação Node.js}
+    \label{fig:placeholder}
+\end{figure}
+
+Através do arquivo docker-compose.yml, orquestramos a inicialização simultânea de 6 containers integrados:
+
+\begin{enumerate}
+\item mongo: Servidor de banco de dados NoSQL (imagem mongo:latest).
+\item mongo-express: Interface gráfica de gerenciamento do banco (imagem mongo-express:latest).
+\item node1, node2 e node3: Três réplicas (instâncias) da aplicação web Node.js.
+\item nginx: Atuando como Proxy Reverso e Load Balancer (imagem nginx:stable-alpine), responsável por distribuir o tráfego externo de forma equilibrada entre as instâncias Node.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints3/asasas.png}
+    \caption{Arquivo docker-compose.yml p1}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints3/wqwq.png}
+    \caption{Arquivo docker-compose.yml p2}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints3/asdaf.png}
+    \caption{Arquivo docker-compose.yml p3}
+    \label{fig:placeholder}
+\end{figure}
+
+Para a comunicação eficiente entre os microsserviços, declaramos no Compose a criação de uma rede do tipo bridge chamada rede-mongo (o que via terminal seria feito com docker network create devops). Redes bridge no Docker possuem um servidor DNS embutido. Isso permitiu que a aplicação Node se comunicasse com o banco de dados sem utilizar IPs estáticos, apenas apontando a string de conexão para o hostname mongo. Para garantir a persistência dos dados do banco, criamos o volume \verb|mongo_volume. |
+
+No mapeamento de portas, redirecionamos a porta 80 do host para o Nginx, a porta 8081 para o Mongo Express, e a porta padrão 27017 para o MongoDB.
+
+Para levantar a infraestrutura, executamos o comando docker compose up -d. Em seguida, utilizamos docker ps para testar a execução simultânea dos 6 containers, e docker images para conferir o repositório local.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints3/asdadvvv.png}
+    \caption{Comando docker ps exibindo os 6 containers}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints3/dsade3.png}
+    \caption{Comando docker images listando imagens oficias do Docker Hub}
+    \label{fig:placeholder}
+\end{figure}
+
+Por fim, atestamos a portabilidade da solução acessando a aplicação via navegador em localhost (porta 80). A inicialização segura e o balanceamento de carga foram monitorados analisando as saídas com o comando docker compose logs.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints3/5545545.png}
+    \caption{Comprovação da aplicação acessível no navegador através do balanceamento do Nginx}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//prints3/imagSASADe.png}
+    \caption{Monitoramento e validação de inicialização através do comando docker compose logs}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Atividade com SonarQube}
+
+O SonarQube é uma plataforma open-source fundamental na esteira de desenvolvimento DevOps, dedicada à inspeção contínua da qualidade do código. Ele realiza a chamada Análise Estática de Código (Static Application Security Testing - SAST), um processo que examina e audita o código-fonte antes e sem a necessidade de executar a aplicação. A implementação dessa ferramenta atua como um "fiscal automatizado", garantindo que falhas críticas de segurança como senhas vazadas em texto claro, lógicas mal estruturadas ou vulnerabilidades de injeção sejam bloqueadas muito antes de chegarem ao ambiente de produção.
+
+Além do foco estrito em segurança, o SonarQube é a principal ferramenta no combate à Dívida Técnica (Technical Debt). A Dívida Técnica representa o custo futuro e o esforço de manutenção gerados por códigos escritos de forma apressada ou sem padrão. Dentro dessa análise, a plataforma identifica os Code Smells ("Maus cheiros no código"): trechos que, embora não quebrem a aplicação imediatamente, tornam a base de código confusa, difícil de testar e suscetível a erros futuros.
+
+\vspace{1em}
+\noindent\textbf{Provisionamento do Ambiente e Acesso}
+
+Diferente da atividade anterior, a infraestrutura do SonarQube neste laboratório não foi baseada em containers Docker. O ambiente foi provisionado por meio do Vagrant utilizando o modelo de Infraestrutura como Código (IaC) através do script de inicialização provision.sh.
+
+Este script configurou um servidor rodando o sistema operacional Rocky Linux, instalou o Java 21 (dependência obrigatória do SonarQube) e realizou ajustes nos parâmetros do Kernel Linux. O principal ajuste foi a elevação do limite de memória mapeada com o comando \verb|sysctl -w vm.max_map_count=524288|, exigência técnica do banco Elasticsearch que roda internamente na ferramenta. Por fim, um serviço de Daemon (systemd) foi criado para garantir que o processo do SonarQube ficasse ativo de forma resiliente.
+
+Com o servidor em execução, o acesso ao painel administrativo web foi realizado a partir do navegador da máquina hospedeira física, acessando o endereço http://localhost:9002. A comunicação externa foi viabilizada por uma regra de redirecionamento de portas (Port Forwarding) no Vagrant, que mapeou a porta 9000 do guest para a porta 9002 do host local.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//print 4/saad.png}
+    \caption{Tela Inicial do SonarQube}
+    \label{fig:placeholder}
+\end{figure}
+
+\vspace{1em}
+\noindent\textbf{Criação do Projeto e Execução da Análise}
+
+Na interface do painel web, a configuração do projeto foi iniciada manualmente com a criação de um repositório local nomeado meu-app-node. Como medida fundamental de segurança de credenciais, gerou-se um Token criptografado. O token restringe e autentica a comunicação da análise externa com o servidor principal de forma anônima, evitado a exposição de usuários e senhas nativas nas esteiras de automação. Para fins acadêmicos e de boas práticas, a chave do token foi borrada/ocultada nas evidências visuais deste relatório.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//print 4/ass1e3.png}
+    \caption{Token}
+    \label{fig:placeholder}
+\end{figure}
+
+O sonar-scanner — o agente oficial de linha de comando (CLI) de análise de código — foi executado no terminal interno do servidor. O comando foi disparado no diretório fonte (/vagrant/node-app), comunicando os dados para a API local do servidor SonarQube na porta nativa 9000. O comando principal utilizado foi o seguinte:
+
+\begin{lstlisting}[title={sonar-scanner}]
+sonar-scanner \
+  -Dsonar.projectKey=meu-app-node \
+  -Dsonar.sources=. \
+  -Dsonar.host.url=http://localhost:9000 \
+  -Dsonar.login=TOKEN
+\end{lstlisting}
+
+  \begin{figure}[H]
+      \centering
+      \includegraphics[width=0.5\linewidth]{template-latex//print 4/asd2adsd.png}
+      \caption{Execução do sonar-scanner no terminal}
+      \label{fig:placeholder}
+  \end{figure}
+
+  \begin{figure}[H]
+      \centering
+      \includegraphics[width=1\linewidth]{template-latex//print 4/assssssqqs.png}
+      \caption{Execução do sonar-scanner no terminal 2}
+      \label{fig:placeholder}
+  \end{figure}
+
+\vspace{1em}
+\noindent\textbf{Resultados e Governança de Qualidade (Quality Gate)}
+
+Concluído o processamento, o motor do SonarQube (Compute Engine) consolidou todo o código-fonte em um Dashboard visual. O elemento central desse resultado é o Quality Gate (Portão de Qualidade). No DevOps, o Quality Gate age como um juiz: ele define critérios automáticos rígidos (ex: "zero bugs novos" ou "zero vulnerabilidades críticas") e impede que qualquer entrega siga em frente caso não atinja essas métricas.
+
+Na análise do nosso projeto, o painel centralizou as métricas avaliando as dezenas de linhas de código. O Quality Gate indicou estado de "Passed" (Aprovado), validando 0 Bugs, 0 Vulnerabilidades críticas e 0 Code Smells imediatos. No entanto, sua auditoria profunda auxiliou positivamente levantando "Security Hotspots" nos arquivos analisados (como no Dockerfile e no index.js). Esse nível de inspeção aponta a linha exata que exige revisão do desenvolvedor, demonstrando de forma prática como a ferramenta ajuda na identificação rápida de problemas, mitigação de ameaças antes do deploy e garantia da excelência técnica contínua do software.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{i3224mage.png}
+    \caption{Dashboard Geral de Análise}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//print 4/imsaasage.png}
+    \caption{ Lista apontando a quantidade de vulnerabilidades, "Security Hotspots".}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Atividade com Jenkins}
+
+O Jenkins é um servidor de automação open-source escrito em Java que atua como o motor central nas esteiras de DevOps, sendo amplamente utilizado para orquestrar e gerenciar pipelines de CI/CD. Como uma ferramenta independente de linguagem e altamente extensível por meio de plugins, ele se integra nativamente a ecossistemas como Git, Docker e SonarQube. O seu principal objetivo é automatizar etapas repetitivas do ciclo de desenvolvimento de software como compilação, testes e deploys, eliminando a lentidão e a propensão a falhas dos processos manuais e garantindo entregas ágeis e confiáveis.
+
+Para compreender a fundo o impacto dessa ferramenta, é essencial diferenciar os conceitos técnicos da sigla CI/CD:
+
+\begin{itemize}
+\item Integração Contínua (Continuous Integration - CI): Foca no código. É a prática de integrar e testar frequentemente cada alteração feita pelos desenvolvedores no repositório. O objetivo é identificar quebras e bugs de forma precoce, disparando testes unitários e builds automaticamente a cada novo commit.
+\item Entrega Contínua (Continuous Delivery - CD): Foca no empacotamento. É a extensão da CI, onde o artefato gerado após os testes é preparado e disponibilizado em um ambiente (como homologação). A aplicação fica \verb|100%| pronta para produção, mas o clique final da implantação (deploy) ainda exige uma aprovação humana (manual).
+\item Deploy Contínuo (Continuous Deployment - CD): É a automação extrema e de ponta a ponta. Caso o código passe por todos os testes e Quality Gates, ele é implantado automaticamente em produção, sem qualquer intervenção humana, exigindo uma altíssima maturidade em observabilidade e testes de resiliência.
+\end{itemize}
+
+\vspace{1em}
+\noindent\textbf{Instalação e Preparação do Ambiente}
+
+Neste laboratório, o ambiente do Jenkins não foi isolado em contêineres, mas provisionado sistemicamente através do Vagrant utilizando o script provision.sh. A máquina virtual baseada no Rocky Linux 9 foi preparada com a instalação do ambiente de execução Java 21 (java-21-openjdk) e, em seguida, o Jenkins foi instalado diretamente via gerenciador de pacotes a partir de seu repositório oficial.
+
+Um ponto importante desta configuração foi a integração nativa com o Docker. O script de provisionamento automatizou a instalação do motor do Docker (docker-ce) e, de forma estratégica, adicionou os usuários vagrant e jenkins ao grupo de segurança docker via comando usermod -aG docker jenkins. Esse passo garantiu que a ferramenta possua permissões de alto nível para construir imagens e subir contêineres dentro das execuções do pipeline no futuro, sem enfrentar bloqueios de privilégios.
+
+O acesso inicial ao painel de administração foi realizado pelo navegador no hospedeiro físico (http://localhost:8080), viabilizado por uma regra de Port Forwarding do Vagrant que mapeou a porta 8080 do guest.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//print 4/dfffd0.png}
+    \caption{Tela "Welcome to Jenkins", exibindo o acesso local e inicial ao servidor de automação após o provisionamento via Vagrant.}
+    \label{fig:placeholder}
+\end{figure}
+
+\vspace{1em}
+\noindent\textbf{Criação de Jobs, Pipeline e o Jenkinsfile}
+
+Para iniciar a automação, o primeiro passo foi a criação de um "Job" na plataforma. Em vez de utilizar o formato básico "Freestyle" (onde os comandos são configurados manualmente via cliques na interface gráfica), optou-se pela arquitetura avançada de Pipeline. O modelo de Pipeline as Code (Pipeline como Código) transforma toda a esteira de entrega em um arquivo versionável, garantindo reprodutibilidade e documentação da infraestrutura.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//print 4/dsvssd.png}
+    \caption{Interface de criação de uma nova tarefa, selecionando a modalidade "Pipeline"}
+    \label{fig:placeholder}
+\end{figure}
+
+A espinha dorsal dessa automação é o Jenkinsfile. O código foi escrito utilizando a sintaxe Declarativa, que é mais estruturada e legível.
+
+\begin{lstlisting}[title={Jenkinsfile Código}]
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Executando build da aplicação'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Executando testes'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Executando deploy'
+            }
+        }
+    }
+}
+\end{lstlisting}
+
+Nesta estrutura, o bloco pipeline encapsula toda a automação. A instrução agent any informa ao Jenkins Controller que este trabalho pode ser executado em qualquer nó (Node/Worker) disponível na infraestrutura. O fluxo foi dividido em stages (Estágios), mapeando o ciclo de vida do software: Build (compilação), Test (testes) e Deploy (implantação). Cada estágio executa steps (Passos) isolados.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//print 4/d4445556.png}
+    \caption{Inserção do código declarativo do Jenkinsfile na configuração do Pipeline.}
+    \label{fig:placeholder}
+\end{figure}
+
+\vspace{1em}
+\noindent\textbf{Execução e Monitoramento de Logs}
+
+Com a estrutura definida, o pipeline foi disparado manualmente através da opção Build Now (Construir agora). Durante o processamento, a interface visual do Jenkins forneceu o acompanhamento em tempo real (Dashboard), permitindo visualizar o tempo de execução e o sucesso individual de cada bloco (Build, Test e Deploy). Essa visibilidade comprova a eficácia do CI/CD, permitindo que as equipes identifiquem exatamente em qual etapa uma possível falha ocorreu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//print 4/3232FG.png}
+    \caption{Pipeline executado com sucesso}
+    \label{fig:placeholder}
+\end{figure}
+
+Por fim, a auditoria foi realizada acessando o "Console Output" (Saída do Console). Os logs documentaram a execução de cada echo declarado nos steps, retornando o status final de SUCCESS. Este fluxo comprova como o Jenkins centraliza e automatiza a Integração e Entrega Contínuas, protegendo a equipe contra o erro humano de implantações manuais e acelerando o Time to Market das aplicações.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//print 4/33FDFA.png}
+    \caption{Logs de execução do Console Output demonstrando a finalização da esteira automatizada de ponta a ponta}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Pergunta final reflexiva}
+
+Dentre todas as tecnologias estudadas ao longo desta disciplina, a orquestração de Infraestrutura como Código (IaC) com o Ansible e a esteira de CI/CD com o Jenkins foram as que eu menos conhecia. O meu aprendizado sobre elas foi descobrir que tarefas operacionais manuais, demoradas e suscetíveis a falhas humanas podem ser totalmente traduzidas para arquivos declarativos, versionáveis e automatizados. A minha maior dificuldade durante a jornada não ocorreu na escrita desses códigos, mas sim na adequação da infraestrutura base: enfrentei falhas de rede em ponte (bridging) no hypervisor KVM/libvirt, bugs de sincronização de pastas no Vagrant que me forçaram a migrar para o protocolo rsync, além do desafio de automatizar as chaves criptográficas SSH para garantir o provisionamento sem senhas (Zero-Touch).                                                 
+                                                                
+Toda essa teoria antes abstrata ganhou vida quando pude assistir o Jenkins subir a aplicação, ou o Ansible configurar um banco de dados MariaDB inteiro sem nenhuma intervenção humana. A disciplina mostrou como todas essas ferramentas não são isoladas, mas sim conectadas dentro de uma cultura DevOp contínua: o Vagrant provê a máquina física virtualizada, o Ansible instala os pacotes e configura o sistema operacional, o Docker isola a aplicação em contêineres, o SonarQube atua como um fiscal de qualidade barrando vulnerabilidades, e o Jenkins atua como o grande maestro, orquestrando todo esse fluxo de trabalho em uma esteira de Integração e Entrega Contínuas.
+
+A importância de adquirir esse conhecimento para a minha formação profissional na área de TI é incalculável. Como o meu objetivo de carreira é atuar nas áreas de SRE (Site Reliability Engineering) e NetDevOps focado em automação e programabilidade, compreender esse ecossistema me tira da posição de um operador que "aperta botões" e me eleva à posição de um engenheiro capaz de planejar, escalar e manter infraestruturas críticas por meio de código. Hoje, dominar a cultura DevOps deixou de ser um diferencial competitivo; é um pilar absoluto para o desenvolvimento de sistemas resilientes, seguros e ágeis no mercado atual.                
+\newpage
+\section{Conclusão}
+\vspace{0.5cm}
+A execução deste laboratório provou o valor real de substituir rotinas operacionais manuais por infraestrutura como código e pipelines automatizados. As principais barreiras técnicas enfrentadas, como os ajustes de rede no hypervisor e a autenticação SSH sem intervenção humana, demonstraram que o verdadeiro desafio na automação é a integração correta e o preparo do ambiente base. Ficou claro que ferramentas como Vagrant, Ansible, Docker, SonarQube e Jenkins não operam de forma isolada, mas formam um ecossistema contínuo que cobre todo o ciclo de vida da aplicação. Adquirir essa visão de arquitetura e dominar a orquestração tira o profissional da posição de operador reativo e consolida a base necessária para atuar na engenharia de confiabilidade. Esse é o alicerce fundamental para planejar e escalar ambientes robustos, resilientes e alinhados com as demandas de segurança atuais.
+
+\end{document}

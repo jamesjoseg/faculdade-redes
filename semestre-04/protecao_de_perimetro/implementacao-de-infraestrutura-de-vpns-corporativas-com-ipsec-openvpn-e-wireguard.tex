@@ -1,0 +1,360 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{sbc-template}
+\sloppy
+\overfullrule=0pt
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{parskip}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    commentstyle=\color{teal},
+    tabsize=2,
+    showstringspaces=false
+}
+
+\title{Proteção de Perímetro}
+\author{James José Gonçalves\inst{1}}
+\address{Centro Universitário Senac Pelotas\\
+  R. Gonçalves Chaves, 602 - Centro, Pelotas -- RS\\
+  \email{jamesjoseg@gmail.com}}
+
+\begin{document}
+\raggedbottom
+\maketitle
+
+\begin{abstract}
+The report presents the configuration and validation of a Virtual Private Network (VPN) infrastructure using pfSense firewalls as central hubs for IPsec, OpenVPN, and WireGuard protocols. For IPsec, the laboratory implemented a Hub-and-Spoke topology with transit, evolving from basic pre-shared key (PSK) authentication to strong encryption based digital certificates and a local Public Key Infrastructure (PKI). With OpenVPN, the scope covered both Site-to-Site network interconnection in true Peer-to-Peer mode and Client-Server remote access for mobile users. Finally, WireGuard was validated for high-performance tunnels operating via cryptographic routing (Cryptokey Routing). 
+\end{abstract}
+
+\begin{resumo}
+O relatório apresenta a configuração e validação de uma infraestrutura de Rede Privada Virtual (VPN) utilizando firewalls pfSense como centrais para os protocolos IPsec, OpenVPN e WireGuard. No IPsec, o laboratório implementou uma topologia Hub-and-Spoke, evoluindo da autenticação básica via chave pré-compartilhada (PSK) para uma arquitetura de criptografia baseada em certificados digitais e uma infraestrutura de chaves públicas (PKI) local. Com o OpenVPN, o escopo cobriu a interligação de redes Site-to-Site em modo Peer-to-Peer e o acesso remoto Cliente-Servidor para usuários móveis. Por fim, o WireGuard foi validado para túneis de alta performance operando via roteamento criptográfico. 
+\end{resumo}
+
+\clearpage
+\section{Introdução}
+\vspace{0.5cm}
+A administração de ambientes de rede exige mecanismos eficientes de autenticação, autorização e proteção perimetral para garantir a segurança dos dados trafegados. Utilizando o firewall pfSense como concentrador principal, este projeto explora três soluções distintas de Rede Privada Virtual (VPN) para atender a diferentes demandas de conectividade corporativa.
+
+A primeira frente aborda o protocolo IPsec estruturado em uma topologia Hub-and-Spoke, responsável por centralizar a inspeção do tráfego das filiais na matriz. O foco desta etapa é a evolução da segurança, migrando do modelo estático de chaves pré-compartilhadas (PSK) para o uso de certificados digitais gerenciados por uma Autoridade Certificadora (CA) local, garantindo confidencialidade, integridade e autenticidade.
+
+A segunda etapa foca no OpenVPN para demonstrar sua flexibilidade operacional. O protocolo foi implementado inicialmente para interligar redes corporativas (Site-to-Site), exigindo o ajuste  da máscara da rede de túnel para resolver problemas de roteamento, e posteriormente configurado como um servidor de acesso remoto (Cliente-Servidor).
+
+A terceira frente valida o WireGuard como uma solução moderna  para fornecer conexões de alta performance. Diferente das soluções anteriores, o WireGuard elimina a complexidade de uma PKI tradicional, estabelecendo túneis e acessos seguros com base exclusiva na troca direta de chaves públicas e na definição estrita de IPs permitidos. 
+\clearpage
+
+
+\section{Implementação de VPN IPsec Site-to-Site no pfSense}
+\vspace{0.5cm}
+\subsection{Configuração da VPN IPsec Básica (Autenticação PSK)}
+\vspace{0.5cm}
+Na primeira etapa do laboratório, o túnel IPsec foi estabelecido utilizando uma Pre-Shared Key (PSK) para a autenticação mútua entre os roteadores.
+
+
+\subsubsection{Configuração da Fase 1 (IKEv2)}
+
+A Fase 1 é responsável por criar o canal de controle seguro entre os gateways. Optou-se pela utilização do protocolo IKEv2, por ser mais eficiente, robusto e moderno, requerendo menos trocas de mensagens na negociação inicial em comparação ao IKEv1.
+
+\begin{itemize}
+\item Authentication Method: Mutual PSK.
+\item Criptografia: AES 256 bits, garantindo alta confidencialidade.
+\item Hash Algorithm: SHA256, para garantir a integridade de que os pacotes não foram adulterados em trânsito.
+\end{itemize}
+
+\subsubsection{Configuração da Fase 2 (ESP) e Trânsito (Hub-and-Spoke)}
+
+A Fase 2 define o que é autorizado a trafegar por dentro do túnel estabelecido. Utilizamos o protocolo ESP (Encapsulating Security Payload), que cifra e autentica o payload dos pacotes.
+
+Para permitir o trânsito entre filiais passando pela Matriz, configuramos múltiplas entradas de Fase 2 na Matriz cruzando os dados das filiais:
+\begin{itemize}
+
+\item A Matriz expôs a rede da Filial 2 no túnel da Filial 1.
+\item A Matriz expôs a rede da Filial 1 no túnel da Filial 2.
+\item Criptografia da Fase 2: AES-256-GCM, acompanhado de SHA256.
+\end{itemize}
+
+\subsubsection{Regras de Firewall e Teste de Conectividade}
+
+O IPsec opera com uma política de bloqueio padrão. Para que o tráfego fluísse, foi criada uma regra na aba Firewall > Rules > IPsec liberando o tráfego proveniente das sub-redes remotas. O túnel foi validado utilizando a ferramenta de diagnóstico do pfSense para injetar pacotes simulando o tráfego interno.
+
+\begin{figure}{H}
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/estabi.png}
+    \caption{Painel de Status do IPsec demonstrando os túneis com as filiais no estado "ESTABLISHED" (Fase 1 e Fase 2 ativas) utilizando chave pré-compartilhada (PSK).}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/PINGF1.png}
+    \caption{Teste de conectividade (Diagnostics > Ping) realizado com sucesso, onde o Source Address foi configurado como LAN para forçar a passagem do pacote por dentro do túnel IPsec criptografado.}
+    \label{fig:placeholder}
+\end{figure}
+
+\vspace{0.5cm}
+\section{VPN IPsec com Certificados Digitais}
+
+Apesar da autenticação via PSK ser funcional, ela apresenta desafios de escalabilidade e segurança em ambientes corporativos. O uso do mesmo segredo em vários túneis ou o vazamento da senha compromete a infraestrutura. Para mitigar esses riscos, migramos a autenticação da Fase 1 para Certificados X.509.
+
+\subsection{Criação da Autoridade Certificadora (CA) e Identidades}
+
+O pfSense da Matriz foi configurado para atuar como uma Autoridade Certificadora (CA) interna. A CA é o "cartório" digital da rede. Foram geradas identidades criptográficas únicas para a Matriz e para a Filial1. 
+
+\begin{itemize}
+\item CA-IPSEC-LAB: Autoridade Certificadora gerada na Matriz.
+\item CERT-IPSEC-MATRIZ: Certificado emitido para identificar a Matriz, assinado pela CA-IPSEC-LAB.
+\item CERT-IPSEC-FILIAL1: Certificado emitido para a Filial, contendo a chave pública e a chave privada.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/daw3.png}
+    \caption{Criação da Infraestrutura de Chaves Públicas na Matriz, listando os certificados emitidos e validados pela Autoridade Certificadora interna.}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Exportação e Importação de Certificados}
+
+A base da autenticação digital depende de que os pares confiem na mesma autoridade. Para isso:
+
+\begin{enumerate}
+\item Exportamos o certificado da CA-IPSEC-LAB, bem como o certificado e a Chave Privada da Filial.
+\item Na Filial, importamos a CA na aba Authorities e o par de chaves da Filial na aba Certificates. Isso provou à Filial a confiabilidade do túnel.
+\end{enumerate}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/sdfe3f.png}
+    \caption{mportação bem-sucedida do certificado e chave privada da Filial1 (CERT-IPSEC-FILIAL1), a filial agora possui sua própria identidade digital vinculada à CA.}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Alteração da Fase 1 para Autenticação Forte (Certificate)}
+
+Com os certificados distribuídos, o método de autenticação da Fase 1 foi alterado de Mutual PSK para Mutual Certificate. A maior trava de segurança aplicada foi nos Identificadores (Identifiers) usando o formato ASN.1 distinguished Name:
+
+\begin{itemize}
+\item A Matriz foi configurada para esperar que a outra ponta se apresente como FILIAL1-IPSEC.
+\item A Filial foi configurada para validar se quem está chamando é a MATRIZ-IPSEC.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/sf4f42sf.png}
+    \caption{ Edição da Fase 1.}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/dsg4g.png}
+    \caption{Fase 1 concluida.}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Teste da VPN com Certificados}
+
+Após a aplicação das regras, o túnel IPsec foi restabelecido de forma automática e silenciosa, sem o uso de senhas. A autenticação baseada em certificados atinge o nível máximo de confiabilidade em túneis de rede, pois uma chave privada comprometida em uma filial pode ser revogada pela Matriz através de uma CRL (Certificate Revocation List), isolando imediatamente a ameaça sem afetar os demais parceiros.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/DSVG5G5.png}
+    \caption{Aba Status > IPsec exibindo as Fases 1 (Established), confirmando o fechamento do túnel criptografado via certificados digitais.}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/SDV54V.png}
+    \caption{Teste de Ping com origem da LAN.}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\subsection{Lições Aprendidas no IPSEC}
+\vspace{0.5cm}
+
+Durante a execução do laboratório, algumas dificuldades reais foram encontradas e solucionadas, o que enriqueceu a compreensão sobre o funcionamento do pfSense e da infraestrutura de chaves públicas (PKI):
+
+\begin{itemize}
+
+\item Bloqueio temporário: Durante as configurações iniciais, houve um bloqueio de acesso à interface Web do pfSense devido a múltiplas tentativas de senha incorreta. A solução foi feita através do acesso direto ao terminal (console) da VM, utilizando a opção 3, o que restaurou o acesso sem perda das configurações de rede.
+
+\item Erro na Importação de Certificados: Na tentativa de importar a CA e o Certificado da Filial, o pfSense retornou o erro "The submitted certificate does not appear to be a Certificate Authority". Isso ocorreu devido à confusão entre as abas Authorities e Certificates. A lição aprendida foi a importância de separar e identificar corretamente o arquivo de texto da CA e o arquivo do Certificado local.
+
+\item Ausência da Chave Privada: Ao tentar configurar a Fase 1 com Mutual Certificate na Filial, o certificado importado não aparecia na lista do My Certificate. Apenas a chave pública (certificado) havia sido importada. O pfSense exige que a máquina possua a Chave Privada em conjunto com o certificado para poder usá-lo como sua própria identidade. O problema foi resolvido solicitando que a Matriz exportasse o arquivo .key e importando-o no campo Private key data do certificado na Filial.
+\end{itemize}
+
+
+\section{OpenVPN Site-to-Site}
+
+\subsection{Arquitetura e Conceitos}
+Diferente do IPsec, o OpenVPN opera como Cliente-Servidor, utilizando a biblioteca OpenSSL para garantir a segurança via SSL/TLS. Para interligar as redes da Matriz e da Filial, utilizei o modo Peer to Peer na porta UDP 1194.
+
+\subsection{Configuração do Servidor (Matriz) e Roteamento}
+
+No pfSense da Matriz, o servidor foi configurado na interface WAN. O principal desafio em VPNs Site-to-Site no OpenVPN diz respeito à máscara da rede de trânsito.
+
+\begin{itemize}
+\item Inicialmente configurada como /24, o roteamento entre as LANs falhou.
+\item A documentação do pfSense define que túneis com máscaras /24 ou maiores operam no modo para múltiplos clientes, exigindo configurações manuais de rotas. Ao alterar a máscara para /30, forcei o túnel para o modo Peer-to-Peer, onde o pfSense insere as rotas automaticamente, restabelecendo o ping entre a Matriz e a Filial.
+\end{itemize}
+
+\subsection{Resolução de Problemas: Identidade Criptográfica (PKI)}
+Durante a tentativa de conexão da Filial, o status permaneceu preso em Authenticating. Ao analisar os logs notei o erro de expiração de negociação TLS. A analise revelou incompatibilidade de segurança do OpenVPN:
+
+\begin{itemize}
+
+\item O Problema: A filial estava utilizando o mesmo certificado emitido para os laboratórios de IPsec. O OpenVPN possui a validação rigorosa, que rejeita conexões de clientes que não apresentem um certificado do tipo User.
+
+\item A Solução foi emitir um novo certificado na Autoridade Certificadora (CA) da Matriz, especificamente como User Certificate. Após a importação na Filial e a correta sincronização da Chave TLS, o túnel subiu imediatamente com o status UP.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/-06-29 14-05-52.png}
+    \caption{servidor rodando na porta 1194}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/Captura de tela de 2026-06-29 14-10-24.png}
+    \caption{liberação da porta 1194 UDP}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/asdq.png}
+    \caption{túnel Site-to-Site com status UP}
+    \label{fig:placeholder}
+\end{figure}
+
+\section{OpenVPN Cliente-Servidor}
+
+Para o cenário de Road Warrior (Guerreiro da estrada / Home Office), o objetivo é conectar um dispositivo isolado diretamente à rede corporativa. Toda a configuração ocorreu no pfSense da Matriz. Para evitar conflito com o túnel Site-to-Site, este novo servidor foi alocado na porta UDP 1195 e utilizou a rede de trânsito 10.9.0.0/24, permitindo múltiplos clientes simultâneos.
+
+\subsection{Assistente (Wizard) e Exportação}
+O processo foi simplificado através do uso da ferramenta OpenVPN Client Export Utility. 
+
+
+\begin{enumerate}
+\item Foi criado o usuário funcionario1 no pfSense, gerando ao mesmo tempo um User Certificate vinculado à CA do laboratório, que havia sido criada em outra prática.
+
+\item O assistente gerou o servidor e aplicou automaticamente as regras de permissão no firewall (liberação da porta 1195 na WAN e criação da aba para tráfego interno do OpenVPN).
+
+\item O pacote de configuração do cliente foi exportado no formato (.ovpn), contendo chaves, certificados e rotas num único arquivo.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/e2r42.png}
+    \caption{demostração dos dois servidores rodando um em cada porta}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/Captura de tela de 2026-06-29 17-36-13.png}
+    \caption{Status das conexões OpenVPN}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Configuração do Cliente Linux (Debian GNOME)}
+Foi simulado um cliente Debian com interface gráfica GNOME. Através dos pacotes network-manager-openvpn-gnome, o arquivo .ovpn foi importado. A autenticação ocorreu utilizando o usuário e senha criado no pfSense.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//pratica 4/sdvds.png}
+    \caption{demonstração da conexão pelo GNOME com ip da vpn}
+    \label{fig:placeholder}
+\end{figure}
+
+\section{WireGuard (Acesso Remoto / Cliente-Servidor)}
+
+O WireGuard é um protocolo de VPN moderno, enxuto e que opera diretamente no kernel do sistema, o foco dele é em performance e na transição rápida. Diferente do IPsec e OpenVPN, ele não utiliza uma PKI, baseando a sua segurança na troca de um par de chaves criptográficas.
+
+\subsection{Implementação no pfSense (Matriz)}
+
+O WireGuard funciona no modelo Peer-to-Peer (ponto a ponto). Mas emulei um cenário Cliente-Servidor deixando o endereço de IP público do cliente (Debian) em branco. Isso permite que o pfSense aja como um "Servidor" aguardando a conexão do cliente móvel de qualquer origem na internet.
+
+Túnel (\verb|tun_wg0|): Configurado na porta 51820, utilizando a sub-rede 10.10.0.1/24.
+
+Firewall: Liberação da porta UDP 51820 na WAN e permissão total de tráfego interno na aba WireGuard.
+
+\subsection{Implementação no Debian (Cliente) e Troca de Chaves}
+No cliente Debian, gerei as chaves localmente utilizando wg genkey. A ligação de confiança foi estabelecida manualmente:
+A Public Key do pfSense foi incluída na configuração de Peer do Debian, definindo o Endpoint (IP da WAN do pfSense) e os AllowedIPs (10.10.0.0/24 e LAN).
+
+A Public Key do Debian foi cadastrada como um "Peer" dentro da aba do WireGuard no pfSense, fixada ao endereço 10.10.0.2/32, autorizando a entrada.
+
+Após o ajuste na configuração .conf do Debian, o comando wg-quick up wg0 estabeleceu o túnel com sucesso, testando através do Handshake e do ping para a rede LAN interna.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/Captura de tela de 2026-06-29 18-25-19.png}
+    \caption{Terminal do Debian configuração do wg0}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/Captura de tela de 2026-06-29 18-26-53.png}
+    \caption{teste depois da conexão wireguard}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//pratica 4/Captura de tela de 2026-06-29 18-22-42.png}
+    \caption{Status como conectado.}
+    \label{fig:placeholder}
+\end{figure}
+\clearpage
+\section{Comparativo de Soluções VPN}
+\vspace{0.5cm}
+A implementação destas três modalidades demonstra que a escolha do protocolo VPN depende diretamente do caso de uso:
+
+\begin{table}[hbt!]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{3cm}|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Característica} & \textbf{IPsec} & \textbf{OpenVPN} & \textbf{WireGuard} \\
+\hline
+\textbf{Melhor Caso de Uso} & Ambientes corporativos padrão, integração Site-to-Site com equipamentos de múltiplos fabricantes. & Usuários remotos (Home Office) com firewalls e NAT em redes públicas. & Máxima performance, ambientes em nuvem, equipamentos móveis que mudam de rede constantemente. \\
+\hline
+\textbf{Complexidade e PKI} & Alta complexidade. Suporta Chave Pré-Compartilhada (PSK) ou PKI (Certificados). & Média complexidade. Faz uso de PKI e Certificados (embora possua modo PSK estrito). & Baixa complexidade. Não possui PKI, baseando-se apenas em troca de chaves públicas. \\
+\hline
+\textbf{Travessia de NAT} & Costuma apresentar problemas e requer encapsulamento extra. & Excelente. Opera sobre uma única porta e transita bem por firewalls. & Excelente. Minimalista, usa apenas uma porta UDP estática. \\
+\hline
+\textbf{Performance} & Muito alta. & Histórica lentidão, mas minimizada na versão recente com o recurso DCO (Data Channel Offload). & Muito alta e leve. \\
+\hline
+\end{tabular}
+\caption{Comparativo entre Protocolos de VPN}
+\label{tab:comparativo_vpn}
+\end{table}
+
+\clearpage
+\section{Conclusão}
+\vspace{0.5cm}
+
+A prática mostrou que a escolha da VPN depende muito do que precisa no momento. Com o IPsec, deu para ver que o roteamento centralizado entre as filiais funciona bem passando tudo pela matriz, mas usar chaves PSK é perigoso porque se uma senha vazar compromete o ambiente inteiro. Mudar para certificados digitais na Fase 1 é o caminho correto para não deixar a rede exposta.
+
+No OpenVPN, deu para aprender sobre os erros de máscara de rede. Mudar a rede de túnel de /24 para /30 foi o que resolveu o problema para fazer o modo Peer-to-Peer rodar sem precisar ficar injetando rotas. Outro detalhe importante foi o erro de "Key Usage Validation", que resolvi gerando um certificado de usuário correto. O modo Cliente-Servidor usando o assistente do pfSense é  direto e rápido de configurar para os usuários externos.
+
+O WireGuard foi o mais simples de todos, usa uma porta UDP estática. Como ele não usa aquela estrutura complexa de certificados (PKI), fechar o acesso remoto com endpoint dinâmico só trocando as chaves públicas foi muito mais rápido de configurar.
+
+\end{document}

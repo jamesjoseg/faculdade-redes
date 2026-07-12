@@ -1,0 +1,1307 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{sbc-template}
+\usepackage{tocloft}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+
+% === CONFIGURAÇÃO DO SUMÁRIO ===
+% Mostrar apenas seções (Atividade 1, 2, 3, 4)
+\setcounter{tocdepth}{1}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+
+% Título
+\title{Laboratórios de Roteamento IP: Do Estático à Integração BGP com Packet Tracer}
+\author{James José Gonçalves\inst{1}}
+\address{Centro Universitário Senac - Pelotas \\
+  R. Gonçalves Chaves, 602 - Centro, Pelotas -- RS \\
+  \email{jamesjoseg@gmail.com}}
+
+\sloppy
+\overfullrule=0pt
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report compiles the complete development of four routing practice activities performed in Cisco Packet Tracer. In each stage, I applied essential IP routing concepts - starting with static routes, moving through subnet calculations with VLSM and CIDR, and then implementing dynamic routing protocols such as RIP, EIGRP, and OSPF. I concluded with the integration of multiple Autonomous Systems using BGP, simulating a real corporate environment. Throughout the process, I analyzed routing tables, validated protocol convergence, and implemented technical solutions for simulator limitations, ensuring end-to-end communication in all scenarios.
+\end{abstract}
+
+\begin{resumo}
+Este relatório reúne o desenvolvimento completo das quatro atividades práticas de roteamento realizadas no Cisco Packet Tracer. Em cada etapa, apliquei conceitos fundamentais de roteamento IP - começando por rotas estáticas, avançando por cálculos de sub-redes com VLSM e CIDR, e depois implementando protocolos dinâmicos como RIP, EIGRP e OSPF. Finalizei com a integração de múltiplos Sistemas Autônomos usando BGP, simulando um ambiente corporativo real. Durante o processo, analisei o comportamento das tabelas de roteamento, validei a convergência dos protocolos e implementei soluções técnicas para limitações do simulador, garantindo a comunicação ponta a ponta em todos os cenários.
+\end{resumo}
+
+% === SUMÁRIO: Atividade 1, 2, 3, 4 ===
+\tableofcontents
+\newpage
+
+
+\section{Introdução}
+O objetivo deste relatório é documentar de forma clara e direta todo o processo de implementação e análise das atividades práticas de roteamento IP desenvolvidas ao longo do semestre. Cada atividade foi montada e configurada no Cisco Packet Tracer, respeitando a lógica de projeto, organização de endereçamento e escolha adequada dos protocolos para cada cenário.
+
+Na Atividade 1, configurei manualmente todas as rotas estáticas em uma topologia com oito roteadores, explorando a importância do next-hop e a diferença entre utilizar IP do próximo salto ou interface de saída.
+Na Atividade 2, fiz o planejamento completo de endereçamento utilizando VLSM e CIDR, garantindo eficiência e evitando desperdício de IPs.
+Na Atividade 3, implementei redes com EIGRP e OSPF, observando a convergência, vizinhança e as rotas dinâmicas aprendidas.
+Na Atividade 4, integrei múltiplos Sistemas Autônomos com BGP e OSPF, enfrentando a limitação do Packet Tracer com iBGP e aplicando redistribuição de rotas para garantir funcionamento real da topologia.
+
+Todo o desenvolvimento buscou simular situações reais encontradas em redes corporativas, reforçando a compreensão prática e permitindo que o relatório também sirva como material de consulta futura.
+
+\newpage
+
+% ================================================================
+% ATIVIDADE 1
+% ================================================================
+\section{Atividade 1: Rotas Estáticas}
+
+A topologia da atividade tem oito roteadores (R1 a R8). Cada um deles tem uma rede LAN \texttt{192.168.x.0/24} própria, e eles estão ligados entre si por links seriais ponto-a-ponto, usando redes \texttt{10.0.x.y/30}.
+Para que tudo funcionasse, antes de criar as rotas estáticas (Camada 3), eu precisei configurar os links seriais (Camada 1 e 2). Notei alguns comandos importantes que usei:
+
+\begin{itemize}
+    \item \textbf{encapsulation ppp}: Eu apliquei esse comando nas interfaces seriais dos dois lados do link. Ele muda o encapsulamento para o PPP (Point-to-Point Protocol), que é um padrão aberto. Usei para garantir a comunicação no enlace.
+    \item \textbf{clock rate 64000}: Esse comando eu usei \textit{apenas} no lado do link serial que tem o "relóginho" no Packet Tracer. Esse lado precisa fornecer o sinal de \textit{clock} (a velocidade) para o outro lado, e foi para isso que usei o comando.
+\end{itemize}
+
+Com os links seriais "no ar" e se comunicando, o foco passou a ser o roteamento estático manual (Camada 3).
+
+Como o objetivo é que isso sirva de consulta para mim, o procedimento para criar uma rota estática é o seguinte:
+
+No modo de configuração global do roteador, eu usei o comando \texttt{ip route}. A sintaxe básica dele é:
+\texttt{ip route} \textit{prefixo-rede-destino} \textit{máscara} [\textit{ip-do-próximo-salto} | \textit{interface-de-saída}]
+
+Basicamente, eu estava dizendo ao roteador: "Para chegar na rede X (destino), envie o pacote para Y (o caminho)".
+
+Existem duas formas principais de definir esse "Y":
+
+\textbf{1. Usando o IP do Próximo Salto (Next-Hop):}
+É o método que eu mais usei nesta prática. Eu informei o endereço IP do roteador vizinho.
+\begin{itemize}
+    \item \textbf{Exemplo:} \texttt{ip route 192.168.20.0 255.255.255.0 10.0.0.2}
+    \item \textbf{O que faz:} O roteador é instruído a encaminhar o pacote para o IP \texttt{10.0.0.2}. Depois disso, o roteador consulta sua tabela de novo para saber por qual interface ele alcança o \texttt{10.0.0.2}. É o método mais comum e recomendado.
+\end{itemize}
+
+\textbf{2. Usando a Interface de Saída:}
+Eu informo o nome da interface do *próprio* roteador (por onde o pacote deve sair).
+\begin{itemize}
+    \item \textbf{Exemplo:} \texttt{ip route 192.168.20.0 255.255.255.0 Serial0/0/0}
+    \item \textbf{O que faz:} O roteador é instruído a "empurrar" o pacote diretamente por aquela interface.
+    \item \textbf{Atenção:} Isso é recomendado só para links que são realmente ponto-a-ponto (como os seriais), onde só existe um outro dispositivo na ponta. Se for usado numa rede Ethernet (multi-acesso), o roteador pode ter problemas para descobrir o MAC de destino, gerando tráfego desnecessário de ARP.
+\end{itemize}
+
+\subsection*{Topologia completa}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{template-latex/atividade1/topo.png}
+    \caption{Topologia da Atividade 1.}
+    \label{fig:topo}
+\end{figure}
+
+\subsection{Tabela de roteamento do R1}
+O R1 é um roteador de borda na topologia.Ele está diretamente conectado (C) à sua LAN 192.168.10.0/24 (via Gi0/0) e à rede serial 10.0.0.0/30. Todas as outras sete redes LAN remotas (de 192.168.20.0 a 192.168.80.0) são alcançadas por rotas estáticas (S) que apontam para um único próximo salto: 10.0.0.2 (R2)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/atividade1/R1.png}
+\caption{R1.}
+\end{figure}
+
+
+
+\subsection{Tabela de roteamento do R2}
+O R2 conhece diretamente sua LAN 192.168.20.0/24 (via Gi0/0) e duas redes seriais: 10.0.0.0/30 (link com R1) e 10.0.6.0/30 (link com R3). Suas rotas estáticas (S) são divididas: a rede 192.168.10.0 é alcançada via 10.0.0.1 (R1), enquanto todas as demais redes remotas (30, 40, 50, 60, 70, 80) são alcançadas através do 10.0.6.1 (R3).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/atividade1/R2.png}
+\caption{R2.}
+\end{figure}
+
+\clearpage\subsection{Tabela de roteamento do R3}
+O (R3) é um ponto central na rede, conectado à sua LAN 192.168.50.0/24 e a três links seriais (para R2, R4 e R6). Possui uma rota padrão estática (S*) 0.0.0.0/0, que direciona todo tráfego sem rota específica para 10.0.2.2 R4. As rotas estáticas para as LANs 10 e 20 apontam para 10.0.6.2 (R2), enquanto as rotas para as LANs 30, 40, 70 e 80 apontam para 10.0.5.1 (R6).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/atividade1/R3.png}
+\caption{R3.}
+\end{figure}
+
+\clearpage\subsection{Tabela de roteamento do R4}
+O Router3 (R4) está conectado à LAN 192.168.60.0/24 (Gi0/0) e à rede serial 10.0.2.0/30 (link com R3). Assim como o R3, ele utiliza uma rota padrão (S*) 0.0.0.0/0, direcionando o tráfego desconhecido para 10.0.2.1 (R3). Todas as outras rotas estáticas (S) para as demais LANs da topologia também utilizam 10.0.2.1 como seu próximo salto.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/atividade1/R4.png}
+\caption{R4.}
+\end{figure}
+
+\clearpage\subsection{Tabela de roteamento do R5}
+O R5 opera como um roteador "stub", similar ao R1. Ele conhece sua LAN 192.168.40.0/24 (Gi0/0) e seu único link serial de saída, 10.0.1.0/30 (para o R6). Consequentemente, todas as rotas estáticas (S) para as outras sete redes LAN (10, 20, 30, 50, 60, 70, 80) apontam para o mesmo próximo salto: 10.0.1.2 (R6)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/atividade1/R5.png}
+\caption{R6.}
+\end{figure}
+
+\clearpage\subsection{Tabela de roteamento do R6}
+O R6 é outro roteador central, conectado à LAN 192.168.30.0/24 e a três redes seriais (links para R3, R5 e R7). Suas rotas estáticas (S) são distribuídas: para as LANs 10, 20, 50 e 60, o próximo salto é 10.0.5.2 (R3); para as LANs 70 e 80, o próximo salto é 10.0.4.1 (R7). A rota para a LAN 40 (192.168.40.0/24) foi configurada apontando para a interface de saída (Serial0/2/1), fazendo com que ela apareça como diretamente conectada na tabela de roteamento,
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/atividade1/R6.png}
+\caption{R6.}
+\end{figure}
+
+\clearpage\subsection{Tabela de roteamento do R7}
+O R7 conhece sua LAN 192.168.70.0/24 (Gi0/0) e as redes seriais 10.0.3.0/30 (link com R8) e 10.0.4.0/30 (link com R6). Suas rotas estáticas (S) apontam para 10.0.3.2 (R8) para alcançar a rede 80, e para 10.0.4.2 (R6) para alcançar todas as outras redes remotas (10, 20, 30, 40, 50, 60).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/atividade1/R7.png}
+\caption{R7.}
+\end{figure}
+
+\clearpage\subsection{Tabela de roteamento do R8}
+O (R8) é o último roteador "stub" da topologia. Ele está conectado à sua LAN 192.168.80.0/24 (Gi0/0) e ao seu único link serial 10.0.3.0/30 (para o R7).De forma similar aos outros roteadores de ponta (R1 e R5), todas as suas rotas estáticas (S) para as demais sete redes LAN (10 a 70) utilizam o mesmo próximo salto: 10.0.3.1 (R7).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{template-latex/atividade1/R8.png}
+\caption{R8.}
+\end{figure}
+
+\clearpage\subsubsection{Validação e Testes de Conectividade}
+Após configurar todos os 8 roteadores e verificar que as tabelas de roteamento. realizei testes práticos para confirmar o funcionamento total.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade1/teste.png}
+    \caption{Teste}
+\end{figure}
+% ================================================================
+% ATIVIDADE 2 
+% ================================================================
+\clearpage\section{Atividade 2: Cálculos de Sub-redes, VLSM e CIDR}
+
+O objetivo desta etapa foi realizar o planejamento de endereçamento IP antes da implementação. Fiz os cálculos detalhados para cada exercício, focando em entender quantos bits de host ou de rede eram necessários para atender aos requisitos sem desperdício.
+
+Abaixo, documento o raciocínio lógico e os resultados de cada questão.
+
+\subsection{Exercício 1}
+\textbf{Objetivo:} Dividir a rede \texttt{192.168.100.0/24} em 4 sub-redes.
+
+\textbf{Raciocínio:} Para obter 4 sub-redes, precisei pegar 2 bits emprestados da porção de host ($2^2 = 4$).
+Como a máscara original era /24, somando os 2 bits, a nova máscara passou a ser 
+/26 ($255.255.255.192$). O intervalo entre cada rede é de 64 endereços.
+
+\begin{table}[H]
+\centering
+\caption{Exercício 1 - Sub-redes /26}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Sub-rede} & \textbf{Máscara} & \textbf{Faixa de Hosts} & \textbf{Broadcast} \\ \hline
+192.168.100.0   & /26 & 1 a 62    & 63  \\ \hline
+192.168.100.64  & /26 & 65 a 126  & 127 \\ \hline
+192.168.100.128 & /26 & 129 a 190 & 191 \\ \hline
+192.168.100.192 & /26 & 193 a 254 & 255 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 2}
+\textbf{Objetivo:} Criar uma sub-rede para 500 hosts a partir de \texttt{10.0.0.0/16}
+
+\textbf{Raciocínio:} Calculei a potência de 2 necessária para caber 500 hosts.
+$2^8 = 256$ (insuficiente).
+$2^9 = 512$ (suficiente).
+Portanto, reservei 9 bits para hosts. Como o endereço IPv4 tem 32 bits, a máscara de rede será $32 - 9 =$ /23 ($255.255.254.0$).
+
+\begin{table}[H]
+\centering
+\caption{Exercício 2 - Sub-rede dimensionada}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parâmetro} & \textbf{Valor} \\ \hline
+Endereço de Rede   & 10.0.0.0 \\ \hline
+Máscara            & 255.255.254.0 (/23) \\ \hline
+Primeiro IP Válido & 10.0.0.1 \\ \hline
+Último IP Válido   & 10.0.1.254 \\ \hline
+Broadcast          & 10.0.1.255 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 3}
+\textbf{Objetivo:} Dividir \texttt{172.16.0.0/22} em redes com mínimo de 100 hosts.
+
+\textbf{Raciocínio:} Para garantir 100 hosts, preciso de 7 bits ($2^7 = 128$). Isso define a máscara como /25.
+A rede original (/22) possui 1024 IPs. Cada sub-rede criada (/25) possui 128 IPs.
+Dividindo o total pelo tamanho da sub-rede ($1024 / 128$), concluí que é possível criar 8 sub-redes.
+
+\begin{table}[H]
+\centering
+\caption{Exercício 3 - Primeira sub-rede possível}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parâmetro} & \textbf{Valor} \\ \hline
+Endereço de Rede   & 172.16.0.0 \\ \hline
+Máscara            & 255.255.255.128 (/25) \\ \hline
+Faixa de Hosts     & 172.16.0.1 a 172.16.0.126 \\ \hline
+Broadcast          & 172.16.0.127 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 4}
+\textbf{Objetivo:} Dividir a rede \texttt{192.168.150.0/25} em duas partes.
+
+\textbf{Raciocínio:} Sempre que dividimos uma rede pela metade, adicionamos 1 bit à máscara.
+Logo, ao dividir a /25, obtive duas redes /26.
+
+\begin{table}[H]
+\centering
+\caption{Exercício 4 - Divisão da rede}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Sub-rede} & \textbf{Máscara} & \textbf{Faixa de Hosts} & \textbf{Broadcast} \\ \hline
+192.168.150.0   & /26 & 1 a 62    & 63 \\ \hline
+192.168.150.64  & /26 & 65 a 126  & 127 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 5}
+\textbf{Objetivo:} Analisar a rede \texttt{10.1.1.0/28} considerando um bloco classe C base (/24).
+
+\textbf{Raciocínio:} Um bloco /24 tem 256 IPs. Um bloco /28 tem 16 IPs.
+Dividindo 256 por 16, encontrei 16 sub-redes possíveis.
+Cada sub-rede tem 16 IPs totais, menos 2 (rede e broadcast), resultando em 14 hosts úteis.
+
+\begin{table}[H]
+\centering
+\caption{Exercício 5 - Dados da última sub-rede (16ª)}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parâmetro} & \textbf{Valor} \\ \hline
+Endereço de Rede   & 10.1.1.240 \\ \hline
+Máscara            & 255.255.255.240 (/28) \\ \hline
+Faixa de Hosts     & 10.1.1.241 a 10.1.1.254 \\ \hline
+Broadcast          & 10.1.1.255 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 6}
+\textbf{Objetivo:} Sub-redes para 2000 hosts a partir de \texttt{130.25.0.0/16}.
+
+\textbf{Raciocínio:} Para 2000 hosts, a potência necessária é $2^{11} = 2048$.
+Isso exige 11 bits de host. A máscara será $32 - 11 = $ /21.
+O incremento no terceiro octeto é de 8 em 8 ($2^3$).
+A sequência é: 0.0 (1ª), 8.0 (2ª), 16.0 (3ª).
+
+\begin{table}[H]
+\centering
+\caption{Exercício 6 - Dados da terceira sub-rede}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parâmetro} & \textbf{Valor} \\ \hline
+Endereço de Rede   & 130.25.16.0 \\ \hline
+Máscara            & 255.255.248.0 (/21) \\ \hline
+Faixa de Hosts     & 130.25.16.1 a 130.25.23.254 \\ \hline
+Broadcast          & 130.25.23.255 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 7}
+\textbf{Objetivo:} Rede \texttt{192.168.220.0/23} para grupos de 30 hosts.
+
+\textbf{Raciocínio:} Para 30 hosts, preciso de 5 bits ($2^5 = 32$). Máscara /27.
+O tamanho do bloco é 32. A primeira rede vai de 0 a 31. A segunda começa em 32.
+
+\begin{table}[H]
+\centering
+\caption{Exercício 7 - Dados da segunda sub-rede}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parâmetro} & \textbf{Valor} \\ \hline
+Endereço de Rede   & 192.168.220.32 \\ \hline
+Máscara            & 255.255.255.224 (/27) \\ \hline
+Faixa de Hosts     & 192.168.220.33 a 192.168.220.62 \\ \hline
+Broadcast          & 192.168.220.63 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 8}
+\textbf{Objetivo:} Reduzir \texttt{172.20.0.0/21} para apenas 14 hosts.
+
+\textbf{Raciocínio:} Para 14 hosts, a conta é exata com 4 bits ($2^4 = 16$, menos 2 reservados = 14).
+A máscara ideal para evitar desperdício é /28.
+
+\begin{table}[H]
+\centering
+\caption{Exercício 8 - Sub-rede otimizada}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parâmetro} & \textbf{Valor} \\ \hline
+Endereço de Rede   & 172.20.0.0 \\ \hline
+Máscara            & 255.255.255.240 (/28) \\ \hline
+Faixa de Hosts     & 172.20.0.1 a 172.20.0.14 \\ \hline
+Broadcast          & 172.20.0.15 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 9}
+\textbf{Objetivo:} Máximo de hosts em \texttt{192.168.2.0/26}.
+
+\textbf{Raciocínio:} A máscara /26 deixa 6 bits livres para host ($32 - 26 = 6$).
+O cálculo é $2^6 - 2 = 64 - 2 = \textbf{62 hosts}$.
+
+\begin{table}[H]
+\centering
+\caption{Exercício 9 - Detalhes da sub-rede}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parâmetro} & \textbf{Valor} \\ \hline
+Endereço de Rede   & 192.168.2.0 \\ \hline
+Máscara            & 255.255.255.192 (/26) \\ \hline
+Faixa de Hosts     & 192.168.2.1 a 192.168.2.62 \\ \hline
+Broadcast          & 192.168.2.63 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 10}
+\textbf{Objetivo:} Dados da rede \texttt{10.0.0.0/30}.
+
+\textbf{Raciocínio:} A máscara /30 é o padrão para conexões diretas entre dois roteadores, pois oferece exatamente 2 IPs válidos ($2^2 - 2 = 2$), maximizando a economia de endereços.
+
+\begin{table}[H]
+\centering
+\caption{Exercício 10 - Dados do Link WAN}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parâmetro} & \textbf{Valor} \\ \hline
+Endereço de Rede   & 10.0.0.0 \\ \hline
+Máscara            & 255.255.255.252 (/30) \\ \hline
+Primeiro IP Válido & 10.0.0.1 \\ \hline
+Último IP Válido   & 10.0.0.2 \\ \hline
+Broadcast          & 10.0.0.3 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Exercício 11}
+
+Neste exercício, analisei a topologia de estrela com um switch central e 5 LANs conectadas. O objetivo era aplicar o VLSM (Variable Length Subnet Mask) para evitar desperdício de IPs.
+
+Para fazer isso dar certo, segui a regra do VLSM: ordenar as redes da maior para a menor necessidade de hosts. A ordem ficou assim:
+\begin{itemize}
+    \item LAN 02, 03, 04 e 05: 29 hosts cada.
+    \item LAN 01: 15 hosts.
+\end{itemize}
+
+\textbf{O Raciocínio:}
+Para as redes de \textbf{29 hosts}:
+A conta é $2^n - 2 \geq 29$.
+Se eu usar 5 bits ($2^5 = 32$), tenho 32 endereços totais e 30 úteis ($32 - 2 = 30$). Isso atende perfeitamente com a máscara /27 ($255.255.255.224$).
+
+Para a \textbf{LAN 01 (15 hosts)}:
+Aqui estava o detalhe importante. Se eu tentasse usar 4 bits ($2^4 = 16$), teria apenas 14 IPs úteis ($16 - 2 = 14$), o que não é suficiente para 15 hosts.
+Por isso, fui obrigado a usar também um bloco de 32 IPs ($2^5$) com máscara /27.
+
+No fim, todas as sub-redes ficaram com máscara /27, mas o cálculo provou que essa era a única forma de atender a todos os requisitos. Assumi a rede base \texttt{192.168.1.0} para os cálculos da Tabela 1 abaixo.
+
+\begin{table}[H]
+\centering
+\caption{Tabela 1 - Planejamento VLSM da Figura 1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Dados} & \textbf{Lan 02} & \textbf{Lan 03} & \textbf{Lan 04} & \textbf{Lan 05} & \textbf{Lan 01} \\ \hline
+\textbf{Hosts Necessários} & 29 & 29 & 29 & 29 & 15 \\ \hline
+\textbf{Máscara} & /27 (255.255.255.224) & /27 & /27 & /27 & /27 \\ \hline
+\textbf{ID de Rede} & 192.168.1.0 & 192.168.1.32 & 192.168.1.64 & 192.168.1.96 & 192.168.1.128 \\ \hline
+\textbf{1º IP Válido} & 192.168.1.1 & 192.168.1.33 & 192.168.1.65 & 192.168.1.97 & 192.168.1.129 \\ \hline
+\textbf{Último IP Válido} & 192.168.1.30 & 192.168.1.62 & 192.168.1.94 & 192.168.1.126 & 192.168.1.158 \\ \hline
+\textbf{Broadcast} & 192.168.1.31 & 192.168.1.63 & 192.168.1.95 & 192.168.1.127 & 192.168.1.159 \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Exercício 12}
+
+Neste cenário, a topologia é similar (estrela), mas as quantidades de hosts variam bastante, o que exige mais atenção no cálculo do VLSM para não errar a máscara.
+
+Mais uma vez, comecei organizando as redes da maior para a menor demanda. A ordem de alocação foi:
+
+\begin{enumerate}
+    \item \textbf{Lan 01 (62 hosts):} Precisa de 6 bits ($2^6-2 = 62$). Máscara /26. Tamanho exato.
+    \item \textbf{Lan 03 (60 hosts):} Também precisa de 6 bits. Máscara /26. Sobram 2 IPs.
+    \item \textbf{Lan 04 (32 hosts):} Aqui complicou um pouco. Se eu usasse 5 bits ($2^5=32$), teria 32 IPs totais, mas apenas 30 úteis. Como preciso de 32 máquinas, fui obrigado a subir para 6 bits. Máscara /26.
+    \item \textbf{Lan 02 (30 hosts):} Precisa de 5 bits ($2^5-2 = 30$). Máscara /27. Tamanho exato.
+    \item \textbf{Lan 05 (24 hosts):} Precisa de 5 bits. Máscara /27. Sobram 6 IPs.
+\end{enumerate}
+
+Com essa lógica, consegui acomodar todas as sub-redes dentro de um único bloco /24 (256 IPs), preenchendo a tabela abaixo:
+
+\begin{table}[H]
+\centering
+\caption{Tabela 2 - Planejamento VLSM da Figura 2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Dados} & \textbf{Lan 01} & \textbf{Lan 03} & \textbf{Lan 04} & \textbf{Lan 02} & \textbf{Lan 05} \\ \hline
+\textbf{Hosts} & 62 & 60 & 32 & 30 & 24 \\ \hline
+\textbf{Máscara} & /26 (255.255.255.192) & /26 & /26 & /27 (255.255.255.224) & /27 \\ \hline
+\textbf{ID de Rede} & 192.168.1.0 & 192.168.1.64 & 192.168.1.128 & 192.168.1.192 & 192.168.1.224 \\ \hline
+\textbf{1º IP} & 192.168.1.1 & 192.168.1.65 & 192.168.1.129 & 192.168.1.193 & 192.168.1.225 \\ \hline
+\textbf{Último IP} & 192.168.1.62 & 192.168.1.126 & 192.168.1.190 & 192.168.1.222 & 192.168.1.254 \\ \hline
+\textbf{Broadcast} & 192.168.1.63 & 192.168.1.127 & 192.168.1.191 & 192.168.1.223 & 192.168.1.255 \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+
+\clearpage\subsection{Exercício 13: Implementação do RIPv2 }
+
+Nesta etapa, o desafio foi configurar uma rede composta por 4 roteadores (R1, R2, R3 e R4) interligados por cabos seriais. O objetivo era fazer com que as redes(a LAN do R1 e a LAN do R4) se comunicassem através do protocolo RIPv2 passando por todos os saltos intermediários.
+
+Comecei montando a topologia no Packet Tracer, conectando os roteadores Cisco 2911 e configurando os endereços IP. Para os links WAN (entre roteadores), usei sub-redes /30 para economizar IPs (ex: 10.0.1.0/30), e para as LANs usei /24.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{template-latex/atividade2/topologia.png}
+    \caption{Topologia implementada no Packet Tracer.}
+\end{figure}
+
+\subsubsection{Configuração do RIPv2}
+Para o roteamento, foi usado o protocolo RIP versão 2. Durante a configuração, atentei para dois comandos fundamentais para que tudo funcionasse sem erros de sumarização:
+\begin{itemize}
+    \item \textbf{version 2:} Para suportar VLSM (máscaras de tamanho variável).
+    \item \textbf{no auto-summary:} Esse foi importante. Como tenho várias sub-redes "10.0.x.x" separadas, se eu não usasse esse comando, o roteador ia misturar tudo numa rota só "10.0.0.0/8" e a rede ia parar de funcionar.
+\end{itemize}
+
+Abaixo, detalho a configuração e a validação de cada roteador individualmente.
+
+\clearpage\subsubsection{Configuração do Roteador R1}
+O R1 é a porta de entrada da rede. Ele tem a LAN \texttt{192.168.0.0/24} e se conecta ao R2 via Serial.
+Configurei o RIP para anunciar essas duas redes.
+
+\textbf{Configuração aplicada no R1:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.0.1 255.255.255.0
+
+interface Serial0/0/0
+ ip address 10.0.1.1 255.255.255.252
+ clock rate 64000
+
+router rip
+ version 2
+ network 10.0.0.0
+ network 192.168.0.0
+ no auto-summary
+\end{verbatim}
+
+Ao analisar a tabela de roteamento do R1, vi que ele aprendeu corretamente as rotas distantes (marcadas com R), como a rede 192.168.4.0 que está lá no final, no R4.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade2/R1.png}
+    \caption{Tabela de Roteamento do R1 mostrando as rotas aprendidas via RIP.}
+\end{figure}
+
+\clearpage\subsubsection{Configuração do Roteador R2 }
+O R2 está no meio do caminho. Ele precisa repassar os pacotes do R1 para o R3 e vice-versa. Ele também tem sua própria LAN (\texttt{192.168.2.0/24}).
+
+\textbf{Configuração aplicada no R2:}
+\begin{verbatim}
+interface Serial0/3/0
+ ip address 10.0.1.2 255.255.255.252
+
+interface Serial0/3/1
+ ip address 10.0.2.1 255.255.255.252
+
+router rip
+ version 2
+ network 10.0.0.0
+ network 192.168.2.0
+ no auto-summary
+\end{verbatim}
+
+A tabela do R2 mostra que ele conhece tanto o caminho para voltar ao R1 quanto para seguir para o R3 e R4.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade2/R2.png}
+    \caption{Tabela de Roteamento do R2.}
+\end{figure}
+
+\clearpage\subsubsection{Configuração do Roteador R3 (Intermediário)}
+Assim como o R2, o R3 faz o "meio de campo". Ele conecta o R2 ao R4.
+
+\textbf{Configuração aplicada no R3:}
+\begin{verbatim}
+interface Serial0/3/0
+ ip address 10.0.2.2 255.255.255.252
+
+interface Serial0/3/1
+ ip address 10.0.3.1 255.255.255.252
+
+router rip
+ version 2
+ network 10.0.0.0
+ network 192.168.3.0
+ no auto-summary
+\end{verbatim}
+
+A tabela confirma que o RIP está propagando as rotas corretamente através dele.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade2/R3.png}
+    \caption{Tabela de Roteamento do R3.}
+\end{figure}
+
+
+\clearpage\subsubsection{Configuração do Roteador R4}
+Ele tem a LAN \texttt{192.168.4.0/24}. O mais importante aqui foi verificar se ele aprendeu o caminho de volta para a rede do R1 (\texttt{192.168.0.0}).
+
+\textbf{Configuração aplicada no R4:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.4.1 255.255.255.0
+
+interface Serial0/3/0
+ ip address 10.0.3.2 255.255.255.252
+
+router rip
+ version 2
+ network 10.0.0.0
+ network 192.168.4.0
+ no auto-summary
+\end{verbatim}
+
+Conferi a tabela do R4 e lá estava: a rota para 192.168.0.0 via 10.0.3.1, provando que a rede convergiu de ponta a ponta.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade2/R4.png}
+    \caption{Tabela de Roteamento do R4.}
+\end{figure}
+
+\clearpage\subsubsection{Testes de Conectividade e Tracert}
+Depois de configurar tudo, fui para a prova real: testar se um PC na ponta esquerda (Laptop1) conseguia falar com um PC na ponta direita (PC3).
+
+Executei um \texttt{ping} para o IP 192.168.4.3 e obtive resposta com sucesso. Em seguida, usei o comando \texttt{tracert} para ver o caminho. O resultado foi perfeito: o pacote pulou do R1 para o R2, depois para o R3, R4 e finalmente chegou no PC3, confirmando que o RIPv2 montou a tabela de roteamento corretamente em todos os saltos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade2/teste de ping e de tracert do Laptop1 origem(192.168.0.2) para o PC3(192.168.4.3)destino.png}
+    \caption{Teste de Ping e Tracert comprovando a rota completa entre extremos da rede.}
+\end{figure}
+
+\subsubsection{Análise do Debug IP RIP}
+O exercício pediu para comentar sobre o \texttt{debug ip rip}. Basicamente, esse comando serve para a gente ver "por baixo do capô". Se eu o ativasse nos roteadores, veria mensagens de \textit{multicast} sendo enviadas para o endereço 224.0.0.9 a cada 30 segundos. Nessas mensagens, os roteadores "dizem" suas tabelas completas para os vizinhos, dizendo: "Eu conheço a rede X e ela está a Y saltos de mim". É assim que a mágica do RIP acontece.
+
+\subsection{Exercício 13 (Parte 2)}
+
+Para finalizar a atividade de RIPv2, implementei a topologia da Figura 4, que apresenta um cenário em anel (quadrado) com quatro roteadores interconectados. Diferente da topologia anterior, este cenário oferece \textbf{redundância de caminhos}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{template-latex/atividade2/topo2.png}
+    \caption{Topologia em anel implementada com RIPv2.}
+\end{figure}
+
+\clearpage\subsubsection{Configuração e Comportamento do RIP}
+Utilizei os mesmos comandos de configuração anteriores (\texttt{router rip}, \texttt{version 2}, \texttt{no auto-summary}) em todos os quatro roteadores, anunciando as redes de Classe A (8.0.0.0, 20.0.0.0, etc.) e a rede 192.168.1.0/16.
+
+Foi interessante nessa etapa observar como o protocolo RIP toma decisões de roteamento quando há mais de um caminho possível para o mesmo destino.
+Como o RIP utiliza a métrica de \textbf{Saltos (Hop Count)}, ele sempre escolhe o caminho mais curto.
+
+\textbf{Análise do Funcionamento:}
+\begin{itemize}
+    \item Se o PC0 (na rede 60.0.0.0) quiser falar com o PC2 (na rede 192.168.1.0), o tráfego pode ir "por cima" ou "por baixo".
+    \item O RIP calcula quantos roteadores existem em cada caminho e instala na tabela de roteamento apenas a rota com menor número de saltos.
+    \item Caso um dos links falhe (por exemplo, se o cabo entre R3 e R2 for desconectado), o RIP detecta a falha após a expiração dos temporizadores e automaticamente converge a rede para usar o caminho alternativo, garantindo a resiliência da comunicação.
+\end{itemize}
+
+Os testes de conectividade realizados confirmaram que todos os PCs conseguem se comunicar, validando a configuração de roteamento dinâmico.
+
+% ================================================================
+% ATIVIDADE 3 
+% ================================================================
+% ================================================================
+% ATIVIDADE 3 - CENÁRIO 1: EIGRP DETALHADO
+% ================================================================
+\clearpage
+\section{Atividade 3: Implementação de EIGRP e OSPF}
+
+Nesta atividade, assumi o papel de Administrador de Rede para configurar topologias avançadas utilizando protocolos de roteamento dinâmico. O objetivo principal foi garantir a convergência total da rede, permitindo que todos os dispositivos se comuniquem.
+
+\subsection{Cenário 1: Topologia com EIGRP}
+
+O primeiro desafio foi implementar a topologia do Cenário 1. Foi usado o protocolo EIGRP (Enhanced Interior Gateway Routing Protocol) devido à sua rápida convergência e facilidade de configuração em equipamentos Cisco.
+
+Comecei reproduzindo o diagrama no Packet Tracer, utilizando 7 roteadores interligados via cabos seriais para formar o backbone e conexões Gigabit para as redes locais (LANs).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{template-latex/atividade3/diagrama.png}
+    \caption{Topologia física e lógica implementada no Cenário 1.}
+\end{figure}
+
+\subsubsection{Configuração}
+Para organizar a rede, defini o Sistema Autônomo (AS) 100. É fundamental que todos os roteadores estejam no mesmo AS para formarem vizinhança.
+Usei a rede \texttt{10.0.0.0} para os links WAN (dividida em sub-redes /30) e a rede \texttt{192.168.x.0} para as LANs.
+
+Abaixo, documento a configuração individual e a verificação de cada um dos 7 roteadores.
+
+\clearpage\subsubsection{Roteador R1}
+O R1 conecta a LAN \texttt{192.168.1.0/24} e possui dois links seriais para o backbone. Configurei o EIGRP para anunciar essas redes.
+
+\textbf{Configuração aplicada no R1:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+
+interface Serial0/0/0
+ ip address 10.1.0.1 255.255.255.252
+ clock rate 64000
+
+interface Serial0/0/1
+ ip address 10.0.0.1 255.255.255.252
+ clock rate 64000
+
+router eigrp 100
+ network 192.168.1.0
+ network 10.0.0.0
+\end{verbatim}
+
+Ao verificar a tabela de roteamento, confirmei que o R1 aprendeu as rotas para as demais redes via EIGRP (marcadas com D).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/R1.png}
+    \caption{Tabela de Roteamento do R1 com rotas D (EIGRP).}
+\end{figure}
+
+\clearpage\subsubsection{Roteador R2}
+O R2 atende a rede \texttt{192.168.0.0/24}. Ele recebe conexão do R1 via serial.
+
+\textbf{Configuração aplicada no R2:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.0.1 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.0.0.2 255.255.255.252
+!
+router eigrp 100
+ network 10.0.0.0
+ network 192.168.0.0
+\end{verbatim}
+
+A tabela abaixo comprova que o R2 recebeu as atualizações de roteamento corretamente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/R2.png}
+    \caption{Tabela de Roteamento do R2.}
+\end{figure}
+
+\clearpage\subsubsection{Roteador R3}
+O R3 conecta a rede \texttt{192.168.2.0/24} e serve como um ponto de passagem importante na malha, conectando-se via Serial 10.1.0.2 e 10.2.0.1.
+
+\textbf{Configuração aplicada no R3:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.2.1 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.1.0.2 255.255.255.252
+!
+interface Serial0/0/1
+ ip address 10.2.0.1 255.255.255.252
+ clock rate 64000
+!
+router eigrp 100
+ network 10.0.0.0
+ network 192.168.2.0
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/R3.png}
+    \caption{Tabela de Roteamento do R3.}
+\end{figure}
+
+\clearpage\subsubsection{Roteador R4}
+O R4 gerencia a rede \texttt{192.168.3.0/24}. Ele é central na topologia, repassando tráfego entre os roteadores vizinhos.
+
+\textbf{Configuração aplicada no R4:}
+\begin{verbatim}
+interface Serial0/0/0
+ ip address 10.2.0.2 255.255.255.252
+!
+interface Serial0/0/1
+ ip address 10.3.0.1 255.255.255.252
+ clock rate 64000
+!
+router eigrp 100
+ network 10.0.0.0
+ network 192.168.3.0
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/R4.png}
+    \caption{Tabela de Roteamento do R4.}
+\end{figure}
+
+\clearpage\subsubsection{Roteador R5}
+O R5 atua puramente como um roteador de trânsito nesta configuração, conectando os segmentos da rede 10.x.x.x. Não configurei LAN nele, apenas as interfaces seriais e o EIGRP.
+
+\textbf{Configuração aplicada no R5:}
+\begin{verbatim}
+interface Serial0/0/0
+ ip address 10.3.0.2 255.255.255.252
+!
+interface Serial0/0/1
+ ip address 10.4.0.1 255.255.255.252
+ clock rate 64000
+!
+router eigrp 100
+ network 10.0.0.0
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/R5.png}
+    \caption{Tabela de Roteamento do R5.}
+\end{figure}
+
+\clearpage\subsubsection{Roteador R6}
+O R6 conecta a rede \texttt{192.168.4.0/24} e encaminha o tráfego em direção ao final da topologia.
+
+\textbf{Configuração aplicada no R6:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.4.1 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.4.0.2 255.255.255.252
+!
+interface Serial0/0/1
+ ip address 10.5.0.1 255.255.255.252
+ clock rate 64000
+!
+router eigrp 100
+ network 10.0.0.0
+ network 192.168.4.0
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/R6.png}
+    \caption{Tabela de Roteamento do R6.}
+\end{figure}
+
+\clearpage\subsubsection{Roteador R7}
+Finalmente, o R7 está na ponta extrema da rede, atendendo a LAN \texttt{192.168.5.0/24}. A tabela dele é crucial para confirmar se a rota se propagou por todos os saltos anteriores.
+
+\textbf{Configuração aplicada no R7:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.5.1 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.5.0.2 255.255.255.252
+!
+router eigrp 100
+ network 10.0.0.0
+ network 192.168.5.0
+\end{verbatim}
+
+A tabela abaixo confirma: o R7 conhece todas as redes, desde a 192.168.0.0 até a sua própria.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/R7.png}
+    \caption{Tabela de Roteamento do R7 completa.}
+\end{figure}
+
+\clearpage\subsubsection{Testes de Conectividade (Ping e Tracert)}
+Para validar o funcionamento da rede, realizei testes de ponta a ponta.
+
+\textbf{Teste 1: PC5 (no R6) para PC0 (no R1)}
+Este teste verifica a comunicação entre a rede 192.168.4.0 e 192.168.1.0. O comando \texttt{tracert} mostra que o pacote atravessa os roteadores intermediários com sucesso.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/teste com ping e tracert do pc5(192.168.4.2) origem para o pc0(192.168.1.2)destino.png}
+    \caption{Sucesso no Ping e Tracert entre PC5 e PC0.}
+\end{figure}
+
+\clearpage\textbf{Teste 2: PC5 (no R6) para PC3 (no R2)}
+Também validei a rota para a rede do R2 (192.168.0.0), confirmando que o EIGRP convergiu toda a topologia.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/teste com ping e tracert do pc5(192.168.4.2) origem para o pc3(192.168.0.2)destino.png}
+    \caption{Sucesso no teste de conectividade entre PC5 e PC3.}
+\end{figure}
+
+% ================================================================
+% ATIVIDADE 3 - CENÁRIO 3: OSPF
+% ================================================================
+\clearpage
+\subsection{Cenário 3: Topologia com OSPF}
+
+Para finalizar esta atividade, implementei o Cenário 3 (Figura 3). O objetivo aqui era configurar uma rede com múltiplos caminhos e sub-redes utilizando o protocolo **OSPF (Open Shortest Path First)**. Diferente do EIGRP, o OSPF é um padrão aberto e utiliza o conceito de "Áreas" para organizar o roteamento.
+
+\subsubsection{Planejamento}
+Montei a topologia no Packet Tracer com 8 roteadores (R1 ao R8). Para o endereçamento, mantive o padrão de usar redes \texttt{10.x.x.x/30} para os links WAN e \texttt{192.168.x.x/24} para as redes locais.
+
+Para a configuração do OSPF, defini os seguintes parâmetros:
+\begin{itemize}
+    \item \textbf{Process ID:} Escolhi o número **51** (\texttt{router ospf 51}). Esse número é local do roteador, mas padronizei em todos para facilitar a gestão.
+    \item \textbf{Área:} Coloquei todas as interfaces na **Area 51**. No OSPF, todas as áreas devem se conectar à Área 0 (Backbone), mas como este é um cenário de área única (Single Area OSPF), escolhi a 51 para demonstrar a configuração.
+    \item \textbf{Wildcard Mask:} O OSPF exige o uso da "máscara invertida". Por exemplo, para um /24 (255.255.255.0), o wildcard é \textbf{0.0.0.255}. Para um /30 (255.255.255.252), é \textbf{0.0.0.3}.
+\end{itemize}
+
+Abaixo, apresento o diagrama da rede montada:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{template-latex/atividade3/osfp/topo2.png}
+    \caption{Topologia do Cenário 3 rodando OSPF Area 51.}
+\end{figure}
+
+\clearpage\subsubsection{Configuração Detalhada dos Roteadores}
+Configurei cada um dos 8 roteadores manualmente. O foco foi garantir que cada interface ativa fosse anunciada na Área 51. Segue a documentação técnica de cada dispositivo:
+
+\textbf{1. Configuração do R1:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.0.1 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.0.0.1 255.255.255.252
+ clock rate 64000
+!
+router ospf 51
+ network 192.168.0.0 0.0.0.255 area 51
+ network 10.0.0.0 0.0.0.3 area 51
+\end{verbatim}
+
+Ao verificar a tabela do R1, vi que as rotas OSPF (marcadas com **O**) já estavam chegando:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/R1.png}
+    \caption{Tabela de Roteamento do R1 com rotas OSPF.}
+\end{figure}
+
+\clearpage\textbf{2. Configuração do R2:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.0.0.2 255.255.255.252
+!
+interface Serial0/0/1
+ ip address 10.1.0.1 255.255.255.252
+ clock rate 64000
+!
+router ospf 51
+ network 10.0.0.0 0.0.0.3 area 51
+ network 10.1.0.0 0.0.0.3 area 51
+ network 192.168.1.0 0.0.0.255 area 51
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/R2.png}
+    \caption{Tabela de Roteamento do R2.}
+\end{figure}
+
+\clearpage\textbf{3. Configuração do R3:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.1.3 255.255.255.0
+!
+interface GigabitEthernet0/1
+ ip address 192.168.3.1 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.1.0.2 255.255.255.252
+!
+router ospf 51
+ network 10.1.0.0 0.0.0.3 area 51
+ network 192.168.3.0 0.0.0.255 area 51
+ network 192.168.1.0 0.0.0.255 area 51
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/R3.png}
+    \caption{Tabela de Roteamento do R3.}
+\end{figure}
+
+\clearpage\textbf{4. Configuração do R4:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.3.2 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.2.0.1 255.255.255.252
+ clock rate 64000
+!
+interface Serial0/0/1
+ ip address 10.3.0.1 255.255.255.252
+ clock rate 64000
+!
+router ospf 51
+ network 192.168.3.0 0.0.0.255 area 51
+ network 10.3.0.0 0.0.0.3 area 51
+ network 10.2.0.0 0.0.0.3 area 51
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/R4.png}
+    \caption{Tabela de Roteamento do R4.}
+\end{figure}
+
+\clearpage\textbf{5. Configuração do R5:}
+Este roteador atua como um nó de trânsito importante na malha.
+\begin{verbatim}
+interface Serial0/0/0
+ ip address 10.2.0.2 255.255.255.252
+!
+router ospf 51
+ network 10.2.0.0 0.0.0.3 area 51
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/R5.png}
+    \caption{Tabela de Roteamento do R5.}
+\end{figure}
+
+\clearpage\textbf{6. Configuração do R6:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.4.1 255.255.255.0
+!
+interface GigabitEthernet0/1
+ ip address 192.168.5.1 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.3.0.2 255.255.255.252
+!
+interface Serial0/0/1
+ ip address 10.4.0.2 255.255.255.252
+!
+router ospf 51
+ network 192.168.4.0 0.0.0.255 area 51
+ network 192.168.5.0 0.0.0.255 area 51
+ network 10.3.0.0 0.0.0.3 area 51
+ network 10.4.0.0 0.0.0.3 area 51
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/R6.png}
+    \caption{Tabela de Roteamento do R6.}
+\end{figure}
+
+\textbf{7. Configuração do R7:}
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.2.2 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 10.4.0.1 255.255.255.0
+ clock rate 64000
+!
+router ospf 51
+ network 10.4.0.0 0.0.0.3 area 51
+ network 192.168.2.0 0.0.0.255 area 51
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/R7.png}
+    \caption{Tabela de Roteamento do R7.}
+\end{figure}
+
+\clearpage\textbf{8. Configuração do R8:}
+O R8 fecha a topologia conectando as redes 192.168.1.0 e 192.168.2.0.
+\begin{verbatim}
+interface GigabitEthernet0/0
+ ip address 192.168.1.2 255.255.255.0
+!
+interface GigabitEthernet0/1
+ ip address 192.168.2.1 255.255.255.0
+!
+router ospf 51
+ network 192.168.2.0 0.0.0.255 area 51
+ network 192.168.1.0 0.0.0.255 area 51
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/R8.png}
+    \caption{Tabela de Roteamento do R8.}
+\end{figure}
+
+\clearpage\subsubsection{Validação e Testes de Conectividade}
+Após configurar todos os 8 roteadores e verificar que as tabelas de roteamento estavam populadas com as rotas "O" (OSPF), realizei testes práticos para confirmar a convergência total.
+
+\textbf{Teste 1: PC5 (192.168.4.2) $\to$ PC0 (192.168.1.2)}
+Este teste verificou a comunicação através da malha. O ping foi respondido com sucesso e o \texttt{tracert} mostrou o caminho saltando pelos roteadores da infraestrutura.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/teste ping e tracert origem pc4(192.168.5.2) para destino pc2(192.168.1.4).png}
+    \caption{Teste de conectividade do PC4 para PC0.}
+\end{figure}
+
+\clearpage\textbf{Teste 2: PC4 (192.168.5.2) $\to$ PC2 (192.168.1.4)}
+Um segundo teste entre segmentos diferentes para garantir que não havia falhas na propagação das rotas OSPF. Sucesso total.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade3/osfp/teste ping e tracert origem pc4(192.168.5.2) para destino pc2(192.168.1.4).png}
+    \caption{Teste de conectividade do PC4 para PC2.}
+\end{figure}
+
+\subsection{Conclusão da Atividade 3}
+Esta atividade foi fundamental para consolidar o conhecimento sobre roteamento dinâmico. Tanto no Cenário 1 (EIGRP) quanto no Cenário 3 (OSPF), o maior desafio foi o planejamento correto dos endereços e a configuração precisa das máscaras curinga (wildcards). Ao final, consegui estabelecer comunicação plena em topologias complexas, simulando um ambiente corporativo real.
+
+% ================================================================
+% ATIVIDADE 4
+% ================================================================
+\clearpage
+\section{Atividade 4: Integração de Múltiplos Sistemas Autônomos com BGP e OSPF}
+
+Nesta atividade final, o desafio proposto foi o mais complexo do semestre: implementar uma infraestrutura de roteamento capaz de integrar múltiplos Sistemas Autônomos (AS), simulando o funcionamento real da Internet. A missão era garantir que dispositivos em redes locais distintas, separadas por vários saltos e protocolos diferentes, conseguissem se comunicar plenamente.
+
+Comecei reproduzindo a topologia no Cisco Packet Tracer de forma fiel à Figura 1 do roteiro. Utilizei roteadores Cisco 2911 para o trânsito e switches 2960 para as conexões locais. Para organizar o raciocínio e a configuração, dividi o cenário em cinco Sistemas Autônomos, identificados por cores:
+\begin{itemize}
+    \item \textbf{AS 100 (Verde):} Rede corporativa A.
+    \item \textbf{AS 200 (Vermelho):} Rede corporativa B.
+    \item \textbf{AS 400 (Laranja):} Backbone central de trânsito.
+    \item \textbf{AS 300 (Amarelo) e AS 500 (Roxo):} Clientes/Redes Stub.
+\end{itemize}
+
+\subsection{Desafios Técnicos e a Solução Adotada}
+Logo no início da configuração, me deparei com uma limitação técnica da ferramenta. Descobri que o \textbf{iBGP} (Internal BGP), protocolo utilizado para comunicação entre roteadores dentro do mesmo AS, não funciona de forma estável no Packet Tracer.
+
+Para contornar esse obstáculo e fazer a rede funcionar, desenvolvi uma estratégia híbrida:
+\begin{enumerate}
+    \item \textbf{Roteamento Interno (Intra-AS):} Dentro de cada organização (AS 100 e AS 200), utilizei o protocolo \textbf{OSPF}. Tratei cada AS como uma Área OSPF independente (Área 20 para o AS 100 e Área 10 para o AS 200). Isso garantiu a convergência rápida das rotas locais.
+    \item \textbf{Roteamento Externo (Inter-AS):} Para conectar as organizações umas às outras, utilizei o protocolo \textbf{eBGP} (External BGP), configurado exclusivamente nos roteadores de borda.
+\end{enumerate}
+
+A solução para integrar esses dois mundos(protocolos) foi configurar os roteadores de borda como \textbf{"Tradutores"}. Utilizei o recurso de \textbf{Redistribuição de Rotas}. Configurei esses roteadores para pegarem as rotas aprendidas na Internet (via BGP) e injetarem dentro do processo OSPF interno. Assim, os roteadores internos, que "não falam" BGP, aprenderam como sair para a Internet.
+
+\clearpage\subsection{Diagrama da Topologia Implementada}
+Abaixo, apresento o diagrama lógico final da rede, evidenciando as áreas OSPF e as fronteiras dos Sistemas Autônomos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{template-latex/atividade4/DIAGRAMA.png}
+    \caption{Topologia completa da Atividade 4 implementada no Packet Tracer.}
+    \label{fig:topo_bgp}
+\end{figure}
+
+
+\subsection{Configuração do AS 100 (Área 20 OSPF)}
+O AS 100 é composto por dois roteadores internos (R1 e R2) e um roteador de borda (R3).
+
+\subsubsection{Roteadores Internos (R1 e R2)}
+No R1 e R2, mantive a configuração limpa, utilizando apenas OSPF. O objetivo era que eles conhecessem as redes locais (192.168.0.0/24 e 192.168.1.0/24) e os links ponto-a-ponto.
+
+Comandos aplicados no \textbf{R1} para ativar o OSPF:
+\begin{verbatim}
+router ospf 20
+ network 192.168.0.0 0.0.0.255 area 20
+ network 10.2.0.0 0.0.0.3 area 20
+ network 10.0.0.0 0.0.0.3 area 20
+\end{verbatim}
+
+Ao verificar a tabela de roteamento do R1, confirmei que a redistribuição (que configurei no R3) funcionou perfeitamente. As rotas externas apareceram com o código \textbf{O E2} (OSPF External Type 2).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade4/R1.png}
+    \caption{Tabela do R1: Presença de rotas 'O E2' indicando aprendizado externo.}
+\end{figure}
+
+\clearpage A tabela do \textbf{R2} apresentou comportamento similar, balanceando o tráfego interno.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade4/R2.png}
+    \caption{Tabela de Roteamento do R2.}
+\end{figure}
+
+\subsubsection{Roteador de Borda (R3) - O Tradutor}
+O R3 é a peça chave deste AS. Ele precisa falar OSPF para dentro e BGP para fora. Sua configuração exigiu atenção em dois sentidos de tráfego:
+
+\textbf{1. Trazendo a Internet para dentro (Redistribuição):}
+Para injetar as rotas BGP no OSPF, usei o comando \texttt{redistribute bgp 100 subnets}. A palavra \textbf{subnets} foi essencial; sem ela, o roteador ignoraria as sub-redes /30 dos links de WAN.
+
+\textbf{2. Levando a rede interna para fora (Anúncio):}
+Para anunciar as redes internas para o Backbone (AS 400), optei por usar o comando \texttt{network} manualmente dentro do BGP. Isso me deu controle total, evitando vazar rotas de infraestrutura interna.
+
+Configuração completa do \textbf{R3}:
+\begin{verbatim}
+router ospf 20
+ redistribute bgp 100 subnets ! Injeta rotas da Internet no OSPF
+ network 10.1.0.0 0.0.0.3 area 20
+ network 10.0.0.0 0.0.0.3 area 20
+
+router bgp 100
+ neighbor 10.3.0.2 remote-as 400 ! Vizinho eBGP
+ network 192.168.0.0 mask 255.255.255.0 ! Anuncia LAN 1
+ network 192.168.1.0 mask 255.255.255.0 ! Anuncia LAN 2
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade4/R3.png}
+    \caption{Tabela do R3 mostrando a convergência dos protocolos.}
+\end{figure}
+
+
+\subsection{Configuração do AS 400 (Backbone Central)}
+O AS 400 atua como o "Hub" da rede. O roteador \textbf{R4} não roda OSPF, pois sua função é puramente trocar rotas entre Sistemas Autônomos diferentes (AS 100, AS 200 e AS 500).
+
+Configuração BGP do \textbf{R4}:
+Configurei múltiplos vizinhos (\textit{neighbors}) e anunciei apenas os links de trânsito (/30) que conectam os AS.
+\begin{verbatim}
+router bgp 400
+ no synchronization
+ neighbor 10.3.0.1 remote-as 100  ! Link para R3
+ neighbor 10.5.0.2 remote-as 500  ! Link para R9
+ neighbor 10.4.0.2 remote-as 200  ! Link para R5
+ network 10.3.0.0 mask 255.255.255.252
+ network 10.5.0.0 mask 255.255.255.252
+ network 10.4.0.0 mask 255.255.255.252
+\end{verbatim}
+
+\clearpage A tabela BGP do R4 confirma que ele conhece o caminho para todas as redes, atuando como o centro da topologia.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade4/R4.png}
+    \caption{Tabela de roteamento do R4 atuando como Hub BGP.}
+\end{figure}
+
+
+\subsection{Configuração do AS 200 e Integração com AS 300}
+O AS 200 é similar ao AS 100, mas com uma complexidade extra: seu roteador de borda (R5) conecta-se tanto ao Backbone (R4) quanto a um cliente Stub (AS 300).
+
+\subsubsection{Roteador de Borda (R5)}
+No R5, apliquei a mesma lógica de redistribuição do R3, mas agora lidando com dois vizinhos externos. Ele injeta as rotas vindas do R4 e do R8 dentro da \textbf{Área 10} do OSPF.
+
+Configuração do \textbf{R5}:
+\begin{verbatim}
+router ospf 10
+ redistribute bgp 200 subnets ! Tradução BGP -> OSPF
+ network 10.9.0.0 0.0.0.3 area 10
+ network 10.6.0.0 0.0.0.3 area 10
+
+router bgp 200
+ neighbor 10.4.0.1 remote-as 400 ! Vizinho Backbone
+ neighbor 10.7.0.2 remote-as 300 ! Vizinho Cliente Stub
+ network 192.168.2.0 ! Rede interna
+ network 192.168.3.0 ! Rede interna
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade4/R5.png}
+    \caption{Tabela do R5: O roteador mais complexo, unindo OSPF e múltiplos eBGP.}
+\end{figure}
+
+\clearpage\subsubsection{Roteadores Internos (R6 e R7)}
+Os roteadores R6 e R7 foram configurados apenas com OSPF na Área 10. Graças à redistribuição no R5, eles aprenderam as rotas externas como \textbf{O E2}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade4/R6.png}
+    \caption{Tabela do R6 (Interno AS 200) com rotas externas aprendidas.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade4/R7.png}
+    \caption{Tabela do R7 conectando a rede serial interna.}
+\end{figure}
+
+\subsection{Redes Stub (AS 300 e AS 500)}
+Por fim, configurei os AS 300 e 500. Eles são "Stubs" (pontas de rede), então a configuração é mais simples: apenas estabelecem eBGP com seu provedor direto e anunciam sua rede local.
+
+No \textbf{R8 (AS 300)}, fechei vizinhança com o R5 (AS 200):
+\begin{verbatim}
+router bgp 300
+ neighbor 10.7.0.1 remote-as 200
+ network 192.168.4.0
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade4/R8.png}
+    \caption{Tabela do R8 (Stub AS 300).}
+\end{figure}
+
+No \textbf{R9 (AS 500)}, fechei vizinhança com o R4 (AS 400):
+\begin{verbatim}
+router bgp 500
+ neighbor 10.5.0.1 remote-as 400
+ network 192.168.5.0
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{template-latex/atividade4/R9.png}
+    \caption{Tabela do R9 (Stub AS 500).}
+\end{figure}
+
+\subsection{Testes de Conectividade Global}
+Após configurar os 9 roteadores, realizei testes práticos para validar a convergência total. Foquei em comunicações que exigissem atravessar múltiplos AS.
+
+\subsubsection{Teste 1: PC0 (AS 100) para PC3 (AS 200)}
+Neste teste, o pacote sai do AS 100, passa pelo Backbone AS 400 e entra no AS 200. O teste de Ping obteve sucesso com tempos baixos e TTL decrescente. O Tracert confirmou a rota passando pelos gateways 10.0.0.1, 10.3.0.2, 10.4.0.2, até chegar no destino.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/atividade4/teste de ping e tracert pc0(192.168.0.3) origem - destino pc3(192.168.1.2) .png}
+    \caption{Teste de Ping e Tracert: Comunicação entre AS 100 e AS 200.}
+\end{figure}
+
+\clearpage\subsubsection{Teste 2: Rota Complexa (PC0 no AS 100 para Servidor no AS 300)}
+Este foi o teste definitivo. O tráfego precisou atravessar o R1 (OSPF), R3 (Tradutor), R4 (Backbone), R5 (Tradutor) e R8 (Stub). O comando \texttt{tracert} desenhou exatamente esse caminho, provando que a redistribuição dupla funcionou.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{template-latex/atividade4/teste de ping e tracert pc0 origem(192.168.0.3) - destino servidor2(192.168.4.4) .png}
+    \caption{Tracert bem sucedido cruzando 4 Sistemas Autônomos diferentes.}
+\end{figure}
+
+\clearpage\section{Conclusão}
+
+Ao finalizar as quatro atividades, consegui consolidar na prática toda a base de roteamento estudada. Comecei configurando tudo de forma manual, entendendo completamente o fluxo dos pacotes e o papel de cada próximo salto nas rotas estáticas. Depois, aprofundei o domínio sobre VLSM e CIDR, aplicando cálculos essenciais para qualquer projeto de rede funcional e organizado.
+
+Na terceira atividade, pude comparar o comportamento de dois protocolos dinâmicos amplamente utilizados - EIGRP e OSPF - observando sua convergência, forma de anunciar rotas e lógica de funcionamento. Já na atividade final, enfrentei o maior desafio: integrar vários AS usando BGP. A limitação do Packet Tracer com iBGP me obrigou a aplicar redistribuição entre OSPF e BGP, solução comum em ambientes reais quando protocolos diferentes precisam se integrar.
+
+O aprendizado principal foi entender como as peças se conectam: endereçamento bem feito, escolha adequada do protocolo e validação com ping, tracert e tabelas de roteamento. O relatório mostra exatamente isso: uma evolução prática consistente, que reflete compreensão real e capacidade de colocar a teoria em funcionamento numa topologia completa.
+
+
+\end{document}

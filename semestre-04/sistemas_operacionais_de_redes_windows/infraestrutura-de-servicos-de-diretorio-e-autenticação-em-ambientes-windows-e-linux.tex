@@ -1,0 +1,937 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{sbc-template}
+\sloppy
+\overfullrule=0pt
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Configuracao visual padronizada para o codigo
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    commentstyle=\color{teal},
+    tabsize=2,
+    showstringspaces=false
+}
+
+\title{Infraestrutura de Serviços de Diretório e Autenticação em Ambientes Windows e Linux}
+\author{James José Gonçalves\inst{1}}
+\address{Centro Universitário Senac Pelotas\\
+  R. Gonçalves Chaves, 602 - Centro, Pelotas -- RS\\
+  \email{jamesjoseg@gmail.com}}
+
+\begin{document}
+\raggedbottom % Comando inserido para evitar o esticamento vertical entre os paragrafos
+
+\maketitle
+
+\begin{abstract}
+This report presents the implementation of network administration and authentication mechanisms in Windows and Linux environments, focusing on automation, centralized directory services, and interoperability between platforms. The first part introduces Windows Server and PowerShell as tools for administration and automation through cmdlets and scripts. The second part documents the creation of an Active Directory environment with organizational units, domain users, and Group Policy Objects, as well as the validation of policies on a client machine. The third part expands the infrastructure with a secondary domain controller, DHCP, and NAT, demonstrating redundancy and network continuity. The final part describes the deployment of an Active Directory Domain Controller on Debian Linux using Samba 4, including network configuration, Kerberos authentication, DNS integration, user management, and remote administration through Windows RSAT. The activities show how different operating systems can be integrated in a secure and centralized way for enterprise network management.
+\end{abstract}
+
+\begin{resumo}
+O relatório apresenta a implementação de mecanismos de administração e autenticação em ambientes Windows e Linux, com foco em automação, serviços de diretório centralizados e interoperabilidade entre plataformas. A primeira parte aborda o Windows Server e o PowerShell como ferramentas de administração e automação por meio de cmdlets e scripts. A segunda parte documenta a criação de um ambiente Active Directory com unidades organizacionais, usuários de domínio e Objetos de Política de Grupo, além da validação das políticas em uma máquina cliente. A terceira parte amplia a infraestrutura com um controlador de domínio secundário, DHCP e NAT, demonstrando redundância e continuidade da rede. Por fim, é descrita a implantação de um Controlador de Domínio Active Directory em Debian Linux utilizando Samba 4, incluindo configuração de rede, autenticação Kerberos, integração com DNS, gerenciamento de usuários e administração remota por meio do RSAT no Windows. As atividades mostram como diferentes sistemas operacionais podem ser integrados de forma segura e centralizada para a gestão de redes corporativas.
+\end{resumo}
+
+\clearpage
+\section{Introdução}
+
+A administração de redes corporativas exige o domínio de ferramentas que permitam automação, centralização de identidades e organização dos recursos da infraestrutura. Nesse contexto, o Windows Server desempenha um papel fundamental na gestão de usuários, computadores e políticas de segurança, enquanto o PowerShell amplia as possibilidades de controle por meio de comandos e scripts voltados à automação. Além disso, o uso de serviços como Active Directory, DNS e DHCP é essencial para garantir o funcionamento adequado de uma rede baseada em domínio.
+
+Este relatório apresenta uma sequência de práticas laboratoriais que demonstram a construção e a evolução de uma infraestrutura de rede em diferentes etapas. Inicialmente, são explorados conceitos do Windows Desktop, Windows Server e PowerShell. Em seguida, é implementado um ambiente Active Directory com unidades organizacionais, usuários e políticas de grupo, com validação em uma estação cliente. Depois, o cenário é expandido com um segundo controlador de domínio, além da configuração de DHCP e NAT para ampliar a disponibilidade e o roteamento da rede. Por fim, o trabalho avança para a interoperabilidade entre sistemas ao implementar um Active Directory em ambiente Linux com Samba 4, permitindo administração remota e integração entre plataformas distintas.
+
+\clearpage
+
+\section{Atividade 1 - Powershell Cmdlets}
+
+\subsection{Introdução ao Windows}
+
+O Windows é um sistema operacional orientado a objetos desenvolvido pela Microsoft. Historicamente, sua essência e seu principal atrativo sempre foram o uso de uma Interface Gráfica de Usuário (GUI) rica e amigável, baseada em janelas gráficas, o que facilita o aprendizado e a interação dos usuários com o sistema.
+
+\noindent Apesar da interface gráfica ser a principal característica do Windows, a Microsoft reconheceu que depender apenas de cliques do mouse limitava a produtividade e a eficiência dos administradores.
+
+\noindent Para contornar essa limitação e modernizar o sistema, foi introduzido o Windows PowerShell, uma poderosa plataforma de automação e linha de comando. Atualmente, muitas das ações realizadas pela interface gráfica utilizam o PowerShell em segundo plano, permitindo um controle mais avançado, automatizado e programável do sistema operacional.
+
+\subsection{O Windows Desktop} 
+O Windows Desktop (como o Windows 10 ou Windows 11) é projetado primariamente para ser um solicitante, consumidor e contribuidor de dados. Em um sistema operacional cliente desktop, o sistema base que vem instalado "pronto para o uso" geralmente é tudo o que um usuário final precisa para começar a trabalhar, abrir aplicativos e consumir dados. Ele possui uma interface gráfica rica e amigável para o usuário comum interagir. Como os clientes são os pontos de extremidade da rede, eles dependem da infraestrutura para obter recursos essenciais, enviando solicitações aos servidores para tarefas como autenticação de login, localização de computadores na rede ou acesso a arquivos.
+
+\subsection{O Windows Server}
+O Windows Server, por outro lado, tem o propósito principal de abrigar, proteger e fornecer (servir) dados para serem consumidos pelos computadores clientes. Ele atua como o cérebro das operações de TI de uma empresa. 
+
+\subsubsection{Papéis (Roles) e Recursos (Features)} 
+Ao contrário de um sistema desktop, um servidor com a instalação base do sistema operacional não faz praticamente nada de útil até que você configure o seu propósito na rede. Um servidor sem papéis instalados é, na prática, inútil (exceto talvez como peso de papel). Para que o servidor realize um trabalho na rede, é necessário instalar papéis (que definem a função primária do servidor, como Controlador de Domínio, Servidor de Arquivos, Servidor DNS ou DHCP) e Recursos (que são subconjuntos de funções adicionais que apoiam os papéis).
+
+\subsubsection{Opções de Interface (Instalação)}
+O Windows Server oferece diferentes modelos de implantação para otimizar o desempenho e a segurança:
+
+\begin{itemize}
+\item \textbf{Experiência Desktop (Desktop Experience):} É a instalação com a interface gráfica completa. Historicamente, a interface do servidor espelha a versão do sistema cliente lançada na mesma época (por exemplo, o Windows Server 2025 possui a mesma interface gráfica do Windows 11). É útil para quem precisa gerenciar o servidor localmente com mouse e janelas.
+
+\item \textbf{Server Core:} É a opção de instalação recomendada por padrão, que não possui interface gráfica (headless). Sendo operado via linha de comando (PowerShell) ou gerenciado remotamente, o Server Core consome menos espaço em disco e memória, é mais rápido e possui uma superfície de ataque muito menor, tornando-o altamente seguro contra malwares voltados para interfaces gráficas.
+
+\item \textbf{Nano Server:} Uma versão extremamente enxuta (com menos de 500 MB) dedicada exclusivamente para atuar como imagem base para a execução de contêineres de aplicativos.
+\end{itemize}
+
+\subsubsection{Edições de Licenciamento}
+O sistema é adaptado ao tamanho e à necessidade de virtualização da empresa, sendo as versões mais comuns a Standard (para ambientes físicos ou pouca virtualização, permitindo hospedar até duas máquinas virtuais) e a Datacenter (voltada para data centers de alta densidade, permitindo VMs ilimitadas e habilitando recursos avançados, como o Storage Spaces Direct). Existe também a edição Essentials, restrita a pequenas empresas com menos de 25 usuários.
+
+\subsubsection{A Base da Infraestrutura} A maioria das redes corporativas baseadas em Microsoft depende essencialmente de três tecnologias críticas que rodam no Windows Server: o Active Directory (AD DS) para manter um banco de dados centralizado de usuários, computadores e políticas de segurança, o DNS para resolver nomes em endereços IP para que a comunicação ocorra, e o DHCP para distribuir e automatizar o endereçamento IP de todos os dispositivos na rede.
+
+\subsection{PowerShell}
+
+\subsubsection{Conceito e Arquitetura}
+
+O PowerShell é uma interface de linha de comando (CLI) e linguagem de script desenvolvida pela Microsoft, introduzida inicialmente em 2003 sob o codinome Monad e lançada formalmente em 2006. Diferente de shells tradicionais, como o Bash ou o Prompt de Comando (cmd.exe), que operam com texto, o PowerShell foi construído sobre a plataforma .NET e trabalha com objetos. Isso permite que os dados trafeguem pelo pipeline de forma estruturada, possibilitando a manipulação direta de propriedades e métodos, sem a necessidade de processamento complexo de texto. Isso torna a administração mais precisa, eficiente e confiável.
+
+\subsubsection{Funcionamento e Cmdlets}
+
+A base de funcionamento do PowerShell está nos cmdlets (command-lets), que são comandos nativos desenvolvidos em .NET. Eles seguem um padrão consistente no formato Verbo-Substantivo, como Get-Process, Stop-Service e Get-NetIPAddress. Isso facilita o aprendizado e torna os comandos previsíveis. Além disso, o sistema conta com mecanismos integrados de ajuda e descoberta, como Get-Help e Get-Command, permitindo que o próprio ambiente seja autossuficiente para aprendizado e exploração.
+
+\subsubsection{Automação e Scripts}
+
+O PowerShell se destaca principalmente pela capacidade de automação. Ele permite a criação de scripts salvos com a extensão .ps1, que podem executar tarefas repetitivas de forma automática. Mesmo sendo acessível para administradores sem formação em programação, a linguagem oferece recursos avançados, como variáveis, estruturas de repetição, tratamento de erros e integração com APIs e serviços do sistema. Isso possibilita a automação de tarefas complexas em ambientes corporativos.
+
+\subsubsection{Administração Remota}
+
+Uma das principais vantagens do PowerShell é a administração remota. Ele permite gerenciar múltiplos sistemas simultaneamente por meio de tecnologias como WinRM (Windows Remote Management) e SSH. Essa capacidade elimina a necessidade de acesso manual via interface gráfica (RDP), permitindo que administradores executem comandos, coletem informações e realizem configurações em larga escala de forma eficiente e segura.
+
+\subsubsection{Evolução e Ferramentas}
+
+Inicialmente restrito ao Windows (Windows PowerShell até a versão 5.1), o PowerShell evoluiu para uma plataforma de código aberto e multiplataforma a partir da versão 6, baseada no .NET Core. Atualmente, pode ser executado também em sistemas Linux e macOS.
+Além disso, o ambiente de desenvolvimento também evoluiu. O antigo PowerShell ISE foi substituído pelo Visual Studio Code (VS Code), que, com a extensão oficial do PowerShell, oferece recursos modernos como terminal integrado, IntelliSense e depuração de scripts. Essa evolução consolidou o PowerShell como uma ferramenta essencial para administração moderna de sistemas e infraestrutura.
+
+\subsection{PowerShell Scripts}
+\begin{lstlisting}[title={Exercicio 12 - Avaliacao Basica de Rede}]
+
+# Objetivo: Pingar 3 hosts, mostrar IPs, mostrar placas ativas e salvar tudo.
+# 1. Verificar conectividade com 3 hosts (8.8.8.8, 1.1.1.1, www.microsoft.com).
+# O comando Test-Connection e o equivalente ao ping.
+# O parametro -ComputerName recebe os enderecos para testar.
+# O parametro -Count 1 envia so 1 pacote para ser rapido.
+# O simbolo > cria o arquivo relatorio.txt e joga o resultado la dentro.
+Test-Connection -ComputerName 8.8.8.8, 1.1.1.1, www.microsoft.com -Count 1 > resultado.txt
+
+# 2. Mostrar enderecos IP da maquina.
+# O comando Get-NetIPAddress lista os IPs do computador.
+# O parametro -AddressFamily IPv4 filtra para mostrar apenas IPs versao 4.
+# O simbolo >> acrescenta esse novo resultado no arquivo relatorio.txt.
+Get-NetIPAddress -AddressFamily IPv4 >> relatorio.txt
+
+# 3. Mostrar interfaces de rede ativas.
+# O comando Get-NetAdapter puxa todas as placas de rede da maquina.
+# O | (chamado de pipe) pega o resultado das placas e joga para o proximo comando.
+# O comando Where-Object vai filtrar (separar) apenas as placas cujo Status seja igual a Up (ligadas).
+Get-NetAdapter | Where-Object Status -eq Up >> relatorio.txt
+
+\end{lstlisting}
+
+\clearpage
+
+\begin{lstlisting}[title={Exercicio 13 - Informações Basicas do Windows}]
+
+# Objetivo: Mostrar Nome, Versao, Uptime, Top 10 Memoria, Servicos e Usuarios.
+
+# 1. Nome do computador, Versao do Windows e Tempo de Atividade (Uptime)
+# $env:COMPUTERNAME pega o nome do PC direto do sistema.
+"Nome do Computador: $env:COMPUTERNAME" > relatorio2.txt
+
+# Get-ComputerInfo traz as informacoes do Windows.
+# Select-Object OsName, OsUptime escolhe mostrar apenas o Nome do Sistema e o Tempo Ligado.
+# >> salva a informacao no arquivo sem apagar o nome do computador que acabamos de salvar.
+Get-ComputerInfo | Select-Object OsName, OsUptime >> relatorio2.txt
+
+# 2. Listar os 10 processos que mais consomem memoria
+# Get-Process lista todos os processos abertos.
+# Sort-Object WorkingSet -Descending organiza do que gasta mais memoria para o que gasta menos.
+# Select-Object -First 10 corta a lista e mostra so os 10 primeiros do topo.
+Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10 >> relatorio2.txt
+
+# 3. Listar todos os servicos que estao em execucao
+# Get-Service lista os servicos do Windows.
+# Where-Object filtra para mostrar apenas os que tem o Status igual a 'Running' (Em Execucao).
+Get-Service | Where-Object Status -eq 'Running' >> relatorio2.txt
+
+# 4. Listar os usuarios locais do sistema
+# Get-LocalUser e o comando simples e direto que lista as contas de usuario cadastradas no PC.
+Get-LocalUser >> relatorio2.txt
+
+\end{lstlisting}
+
+\clearpage
+
+\begin{lstlisting}[title={Scrip Proprio - Teste de Porta Web}]
+
+# Objetivo: Verificar se o site do Google esta respondendo na porta HTTPS.
+
+# O comando Test-NetConnection e uma ferramenta de rede do PowerShell.
+# O parametro -ComputerName define quem quero acessar (google.com).
+# O parametro -Port 443 especifica que quero testar a porta de navegacao segura (HTTPS).
+# Este script nao salva em arquivo, ele mostra o resultado direto na tela, 
+# respondendo True se a porta estiver aberta ou False se estiver bloqueada.
+Test-NetConnection -ComputerName www.google.com -Port 443
+
+\end{lstlisting}
+
+\clearpage
+
+\section{Atividade 2 - Active Directory (Unidades Organizacionais e GPOs)}
+
+\subsection {Active Directory (Unidades Organizacionais e GPOs)}
+
+Foi instalado o Windows Server no VMware. Uma coisa que notei foi que, para a instalação acontecer, foi necessário configurar a VM com 8 GB de RAM e 4 núcleos de processador. Também configurei duas interfaces de rede: uma em Bridge, que recebe a configuração de rede do laboratório e tem acesso à internet; e outra interface configurada como Host-Only, com o IP 192.168.135.10/24.
+
+O gateway dessa placa Host-Only ficou em branco para evitar conflito de rotas, garantindo que o tráfego de internet saia exclusivamente pela placa Bridge. O DNS foi definido como 127.0.0.1 (loopback), indicando que o próprio servidor responderá pela resolução de nomes, o que é um requisito obrigatório para gerenciar os hosts que forem ingressando no domínio do servidor.
+
+Depois que o Windows Server foi instalado, fui em Server Manager -> Local Server e ajustei o nome, configurei a rede conforme indicado, ajustei o fuso horário (timezone) e fiz as atualizações.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex/atividada2/server manenger com as configurações iniciais.png}
+    \caption{Configurações no Local Server}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection {Implementação do AD DS (Active Directory Domain Services)}
+
+O AD DS atua como o banco de dados centralizado da infraestrutura, armazenando usuários, computadores e políticas de segurança. No entanto, apenas instalar a função não é suficiente; é obrigatório promover o servidor a Controlador de Domínio (DC) para que ele assuma o papel de autenticar os acessos e governar a rede.
+
+O processo foi iniciado no Server Manager, através do assistente Add roles and features. A instalação seguiu o fluxo padrão (Role-based), selecionando a role do Active Directory Domain Services e aceitando as features dependentes. Após a cópia dos binários, o sistema emitiu o alerta para a promoção.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/rules2.png}
+    \caption{Promote this server}
+    \label{fig:placeholder}
+\end{figure}
+
+Ao executar a promoção, configurei a adição de uma nova floresta. Também foi definida a senha do DSRM (Directory Services Restore Mode), credencial vital para processos de disaster recovery do banco de dados do AD. Durante o Prerequisites Check, o sistema registrou um alerta sobre a delegação de DNS. Como este é o primeiro servidor de um domínio raiz em um laboratório isolado, não existe um servidor DNS "pai" para autorizar essa delegação, sendo este um comportamento padrão e esperado. Os pré-requisitos foram aprovados e a instalação forçou o reboot do servidor.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/{1FBB2E87-6CB0-4C21-8E1D-4E69A3EDCDBC}.png}
+    \caption{Installation com o alerta amarelo do DNS}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection {Validação pós-promoção:}
+
+Após a reinicialização, o login passou a exigir as credenciais de administrador do domínio. Conforme exigido na atividade, validei as seguintes mudanças estruturais:
+
+\begin{enumerate}
+    \item {Configurações de DNS: O serviço DNS foi instalado e integrado automaticamente. A placa de rede confirmou o apontamento para si mesma (127.0.0.1), assumindo autoridade total sobre a zona do domínio.}
+
+\item {Novos Consoles: A aba Tools do Server Manager foi populada com as ferramentas essenciais de administração, incluindo o Active Directory Users and Computers, DNS Manager e o Group Policy Management, preparando o terreno para a criação das OUs e GPOs.}
+\end{enumerate}
+
+\subsection{Elaboração das Unidades Organizacionais (OUs)}
+
+Para a implementação inicial da estrutura do Active Directory, foi projetada uma arquitetura baseada no modelo de negócios de uma Imobiliária. O objetivo no console Active Directory Users and Computers (dsa.msc) é preparar o ambiente para a aplicação de Políticas de Grupo (GPOs) futuras.
+
+Foi criada uma OU raiz denominada "Empresa", sob a qual foram implementadas oito OUs departamentais: TI, Recursos Humanos (RH), Financeiro, Vendas, Condomínios, Jurídico, Recepção e Aluguéis. Para garantir a segregação correta de políticas entre máquinas e pessoas, cada setor foi subdividido internamente em duas OUs filhas: usuarios e computadores.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/criado ous e usuarios criado a arvore.png}
+    \caption{Mostrando a Árvore completa}
+    \label{fig:placeholder}
+\end{figure}
+
+Com a estrutura de contêineres pronta, foram criados três usuários por setor, adotando a convenção corporativa de nomenclatura nome.sobrenome (ex: carlos.mendes). Para garantir a auditoria e o princípio do não repúdio, todas as contas foram geradas com uma senha temporária padrão (Senac2010@) e a diretiva de segurança "O usuário deve alterar a senha no próximo logon" habilitada.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/criação do usuário no servidor de dominio.png}
+    \caption{Criação do usuário com o padrão nome.sobrenome}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\subsection{Ingressando Usuários e Máquinas}
+Essa etapa foi integrar a estação de trabalho cliente (Windows 10) ao domínio redes.local. O pré-requisito para o ingresso em um domínio é a resolução de nomes (DNS). Portanto, a interface de rede do cliente foi ajustada para apontar o DNS Primário estaticamente para o IP do Controlador de Domínio (192.168.135.10).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/colocando ip do servidor como dns do cliente.png}
+    \caption{Colocando IP do servidor como DNS do cliente}
+    \label{fig:placeholder}
+\end{figure}
+
+Após estabelecer a comunicação de resolução de nomes, a máquina foi ingressada no domínio com sucesso, utilizando as credenciais administrativas do servidor.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/ingressado no dominio com sucesso.png}
+    \caption{Ingressado no dominio com sucesso}
+    \label{fig:placeholder}
+\end{figure}
+
+Para a validação do funcionamento da estrutura, o primeiro logon na máquina cliente foi realizado utilizando um dos usuários departamentais criados na Etapa 3. O Active Directory interceptou o acesso e forçou com sucesso a redefinição da senha temporária para uma senha pessoal.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{template-latex//atividada2/primeiro login de usuario no servidor e alterando para senha pessoal com sucesso.png}
+    \caption{primeiro login de usuario no servidor e alterando para senha pessoal com sucesso}
+    \label{fig:placeholder}
+\end{figure}
+
+
+Por fim, para auditar a aplicação de diretivas no perfil do usuário, o comando gpresult /r foi executado no prompt de comando do cliente. Como esperado nesta fase do laboratório, o relatório listou os Objetos de política de grupo aplicados como N/A (Não Aplicado). Isso mostra que o cliente reconhece a sua localização exata na árvore do domínio (ex: OU=Usuarios,OU=RH,OU=Empresa...), mas que o ambiente está limpo e pronto para receber a vinculação das GPOs da próxima etapa.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/aqui utilizei o comando para mostrar os dados desse usuario e as politicas do servidor porem nesse momento nao havido sido criado nenhuma politica.png}
+    \caption{comando gpresult /r}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Criando GPOs}
+
+ Uma GPO (Group Policy Object - Objeto de Política de Grupo) é um pacote que contém um conjunto de regras e configurações que desejo aplicar a computadores ou usuários no meu domínio. Em vez de ir de computador em computador para configurar um papel de parede, bloquear pendrives ou esconder configurações, eu criei as GPOs de forma centralizada no servidor para que fossem distribuídas automaticamente pela rede para os computadores e usuários que eu defini.
+
+\subsubsection{Passos Iniciais para Criar qualquer GPO}
+Para configurar todas as regras abaixo, eu sempre comecei pelo mesmo caminho:
+
+No meu servidor, abri o Gerenciador do Servidor (Server Manager), cliquei no menu Ferramentas (Tools) e abri o Gerenciamento de Diretiva de Grupo (Group Policy Management).
+
+Expandi a minha floresta e o meu domínio (redes.local).
+
+Cliquei com o botão direito na pasta Objetos de Diretiva de Grupo (Group Policy Objects) e selecionei Novo (New).
+
+Dei um nome sugestivo para a política (ex: "GPO Wallpaper Vendas") e cliquei em OK.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-46-10.png}
+    \caption{lista de GPOs criadas na pasta}
+    \label{fig:placeholder}
+\end{figure}
+
+Cliquei com o botão direito na GPO recém-criada e selecionei Editar (Edit) para abrir o editor e configurar a regra.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-07-45.png}
+    \caption{editor abrindo}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\subsubsection{Abaixo estão os caminhos específicos que percorri para cada GPO solicitada:}
+\vspace{1em}
+
+\begin{enumerate}
+\item {Wallpaper personalizado para cada setor
+Como o papel de parede acompanha o funcionário onde ele fizer login, esta é uma configuração de usuário.
+\vspace{1em}
+Caminho no Editor: Configuração do Usuário > Políticas > Modelos Administrativos > Área de Trabalho > Área de Trabalho.
+\vspace{1em}
+Configuração: Dei um duplo clique em Papel de Parede da Área de Trabalho (Desktop Wallpaper) e marquei a opção Habilitado.
+\vspace{1em}
+Detalhe importante: No campo de caminho, eu precisei inserir o caminho da rede onde a imagem está salva \verb|(ex: \\srv01\Wallpapers\vendas.jpg)| e não um caminho local (como C:), para que todas as máquinas consigam enxergar a foto.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-34-10.png}
+    \caption{compartilhamento de rede}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-34-16.png}
+    \caption{configuração do caminho UNC}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\item{Proibição de painel de controle (Para 2 OUs)
+
+Caminho no Editor: Configuração do Usuário > Políticas > Modelos Administrativos > Painel de Controle.
+\vspace{1em}
+Configuração: Dei um duplo clique em Proibir acesso ao Painel de Controle e às configurações do PC. Marquei a opção Habilitado e cliquei em OK.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/GPO BLOQUEIO PAINEL DE CONTROLE.png}
+    \caption{GPO BLOQUEIO PAINEL DE CONTROLE}
+    \label{fig:placeholder}
+\end{figure}
+
+Dei o nome de "GPO Bloqueio PainelControle".}
+
+\item {Proibir unidades de mídia removível / Pendrives (Para 1 OU)
+Para evitar que usuários pluguem pendrives infectados, essa política bloqueia o acesso a armazenamentos removíveis.
+
+Caminho no Editor: Configuração do Computador > Políticas > Modelos Administrativos > Sistema > Acesso a Armazenamento Removível.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-09-42.png}
+    \caption{navegação no sistema até chegar na política}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-09-48.png}
+    \caption{navegação no sistema até chegar na política2}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-09-55.png}
+    \caption{navegação no sistema até chegar na política}
+    \label{fig:placeholder}
+\end{figure}
+
+Dei um duplo clique em Todas as classes de armazenamento removível: Negar todos os acessos (All removable storage classes: Deny all accesses). Marquei a opção Habilitado e cliquei em OK. 
+
+Dei o nome de "GPO Bloqueio Pendrive".}
+\end{enumerate}
+
+\subsection{Passo Final: Aplicar as GPOs diretamente às OUs (Vincular)}
+Até este ponto, as GPOs existiam, mas não estavam fazendo nada porque não foram aplicadas a ninguém. O nível de aplicação na OUgarante que apenas os usuários daquele setor sejam afetados.
+
+Voltei para a tela principal do Gerenciamento de Diretiva de Grupo.
+
+Expandi o meu domínio até enxergar as OUs que criei no passo anterior.
+
+Para aplicar, cliquei com o botão direito na OU desejada, selecionei "Vincular um GPO Existente..." (Link an Existing GPO) e escolhi a política correspondente. Fiz isso para os Wallpapers, para as OUs com restrição de Painel de Controle e para a OU com bloqueio de mídia removível.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-52-42.png}
+    \caption{vinculação da GPO na OU}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-52-47.png}
+    \caption{vinculação da GPO na OU 2}
+    \label{fig:placeholder}
+\end{figure}
+
+Para testar todas as restrições simultaneamente no laboratório, apliquei temporariamente as GPOs criadas na OU Vendas para gerar as evidências, conforme registrado no print abaixo, embora a configuração definitiva siga a aplicação individual por OU conforme a prática exige.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex/atividada2/APLIQUEI TODAS AS GPOS CRIADAS NA OU VENDAS PARA TESTAR.. POREM EU FIZ CONFORME A PRATICA E APLIQUEI UMA GPO PARA CARA OU.png}
+    \caption{Aplicação de GPOS na OU vendas para testes}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Validação e Testes no Cliente}
+
+Dica importante: As GPOs normalmente levam até 90 minutos para serem aplicadas sozinhas nos computadores da rede. Para testar imediatamente e ver se funcionou, fui no computador cliente, abri o Prompt de Comando e digitei o comando gpupdate /force. Isso forçou o computador a baixar as novas regras do Controlador de Domínio na mesma hora.
+
+Teste do Painel de Controle: Ao tentar acessar o painel de controle, o sistema retornou um alerta de restrição, provando o funcionamento da GPO.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-07 20-14-28.png}
+    \caption{Teste do painel de controle}
+    \label{fig:placeholder}
+\end{figure}
+
+Teste da Mídia Removível: Conectei um pendrive e fiz a injeção do USB físico para a máquina virtual. Ao tentar abrir a unidade (E:), o acesso foi negado, confirmando o bloqueio por GPO.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/TESTE COM PENDRIVER COM A GPO NAO FOI POSSIVEL ACESSAR A MIDIA REMOVIVIL.png}
+    \caption{Teste da Mídia Removível}
+    \label{fig:placeholder}
+\end{figure}
+
+Demonstração Final (gpresult): Para confirmar em nível de sistema, rodei o comando gpresult /r no CMD. O relatório exibiu perfeitamente o nome das três políticas listadas em "Objetos de política de grupo aplicados".
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/DEMONSTRACAO DAS GPOS APLICADAS NO CLIENTE COM O COMANDO.png}
+    \caption{Demonstração Final (gpresult)}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Verificação no Wireshark}
+
+Verificando a atividade do Wireshark no servidor ao logar um novo usuário.
+
+Eu deixei o Wireshark capturando na interface Host-Only e fiz o primeiro acesso na máquina cliente. Usei o filtro do protocolo Kerberos, pois ele é o responsável por fazer essa autenticação. Capturei o tráfego mostrando a comunicação entre o IP do cliente (192.168.135.20) e o IP do servidor (192.168.135.10).
+
+Uma coisa que notei no pacote capturado foi o aviso STATUS PASSWORD MUST CHANGE. Isso comprova na rede que o servidor exigiu a troca da senha inicial, exatamente como eu havia configurado na hora de criar o usuário no domínio.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividada2/Captura de tela de 2026-04-14 20-18-27.png}
+    \caption{Captura Wireshark}
+    \label{fig:placeholder}
+\end{figure}
+
+\clearpage
+
+\section{Atividade 4 - ADDS Controller secundário, DHCP e NAT}
+
+Inicialmente, o ambiente contava com apenas um servidor (WS1), responsável por concentrar todas as funções da rede, incluindo AD DS, DNS, DHCP e NAT. O objetivo da prática foi adicionar um novo servidor (WS2) para atuar como Controlador de Domínio Secundário, garantindo maior disponibilidade dos serviços, além de transferir para ele a função de Roteador de Internet (NAT).
+
+\subsection{Configuração Inicial do DHCP no Servidor WS1}
+
+O cenário inicial consistia em um único servidor (WS1) que acumulava todas as funções (AD DS, DNS, DHCP e NAT). O objetivo foi introduzir um novo servidor (WS2) para atuar como Controlador de Domínio Secundário (garantindo alta disponibilidade) e transferir para ele o papel de Roteador de Internet (NAT).
+
+\subsection{Configuração Inicial do DHCP no Servidor WS1}
+
+Antes de iniciar a expansão da rede, foi necessário garantir que o servidor WS1 estivesse distribuindo endereços IP adequadamente para a rede local. Após a instalação da função (Role) de Servidor DHCP, o primeiro passo foi a Autorização do servidor no Active Directory.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-04-28 19-23-56.png}
+    \caption{Tela do Assistente de Pós-instalação do DHCP mostrando a Autorização}
+    \label{fig:placeholder}
+\end{figure}
+
+Em seguida, um novo escopo IPv4 foi criado para a rede 192.168.135.0/24 (IPs de .11 a .254). Durante a configuração das Opções de Escopo (Scope Options), a Opção 003 Router (Gateway Padrão) foi configurada com o IP do próprio WS1 (192.168.135.10), pois neste momento inicial da topologia, ele era o único roteador de internet da rede.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-04-28 20-10-31.png}
+    \caption{Tela do Assistente mostrando o Router Default Gateway}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\subsection{Preparação e Ingresso do Novo Servidor (WS2)}
+
+Com a rede base funcional, a máquina virtual do segundo servidor (WS2) foi configurada com duas placas de rede: uma externa (Bridge) e uma interna (Host-Only). O IPv4 da placa interna foram configuradas manualmente com um IP na mesma faixa do WS1 (fora do pool) e com o DNS primário apontando para o WS1, para permitir a localização do domínio.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/instalacao da vm ws2.png}
+    \caption{CONFIGURAÇÃO INICIAL DO SW2}
+    \label{fig:placeholder}
+\end{figure}
+
+Testes de conectividade foram realizados antes do ingresso. O comando ping para o WS1 obteve sucesso, confirmando a conexão. Contudo, o teste de resolução de nomes (nslookup rede.local) falhou. O diagnóstico revelou que o DNS da placa externa estava interferindo na resolução. Após desativar temporariamente a placa externa, a resolução funcionou corretamente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/fazendo os testes do ws2 para o ws1.png}
+    \caption{TESTES ANTES DE COLOCAR O SW2 NO DOMINIO}
+    \label{fig:placeholder}
+\end{figure}
+
+Com a comunicação de DNS estabelecida, o servidor foi adicionado com sucesso ao domínio redes.local utilizando as credenciais administrativas e reiniciado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/colocando ws2 no dominio do ws1 redes.local.png}
+    \caption{SW2 ENTRANDO NO DOMINIO}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Instalação do AD DS e Promoção a Controlador de Domínio (WS2)}
+
+Para prover a alta disponibilidade do Active Directory, instalei a função Active Directory Domain Services através do Gerenciador do Servidor no WS2.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-22 10-21-43.png}
+    \caption{Add Roles and Features" selecionando Active Directory}
+    \label{fig:placeholder}
+\end{figure}
+
+A opção escolhida foi "Adicionar um controlador de domínio a um domínio existente" (redes.local). Garantiu-se a marcação das opções de Servidor DNS e Catálogo Global (GC).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-22 15-31-08.png}
+    \caption{Deployment Configuration}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-22 15-33-04.png}
+    \caption{Domain Controller Options}
+    \label{fig:placeholder}
+\end{figure}
+
+Para agilizar o processo e evitar tráfego desnecessário, a replicação da base de dados do Active Directory foi forçada para ser puxada diretamente do controlador de origem existente (srv01.redes.local), concluindo assim a promoção.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-22 15-34-05.png}
+    \caption{Additional Options" (Replicate from: srv01)}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-22 15-35-50.png}
+    \caption{Prerequisites Check / Install}
+    \label{fig:placeholder}
+\end{figure}
+
+Após a reinicialização, o WS2 tornou-se oficialmente um DC e um servidor DNS. A configuração da placa de rede interna do WS2 foi ajustada: o DNS Primário passou a ser 127.0.0.1 (ele mesmo) e o Secundário o IP do WS1 (192.168.135.10).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/configuração de rede sw2.png}
+    \caption{configuração de rede sw2}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Ajuste no DHCP e Teste de Falha}
+
+Para que os computadores da rede pudessem se beneficiar da redundância de DNS recém-criada, o escopo do DHCP (localizado no WS1) precisou ser atualizado. Na Opção 006 (DNS Servers), adicionou-se o IP do WS2 (192.168.135.9) como servidor secundário.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/dns2.png}
+    \caption{olocando o dns (ip) do segundo servidor}
+    \label{fig:placeholder}
+\end{figure}
+
+Para testar a disponibilidade, o cliente Windows 10 obteve as novas configurações. O servidor principal (WS1) foi então intencionalmente suspenso (simulando uma falha). Mesmo com o primário offline, um usuário conseguiu realizar o login, pois a máquina cliente consultou automaticamente o DNS e o Active Directory hospedados no servidor secundário (WS2).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-23 20-17-19.png}
+    \caption{A imagem do VMware mostrando o WS1 "Suspended"}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/servidor dns do ws2 mostrado no cliente com secundario .png}
+    \caption{ipconfig /all mostrando os dois IPs de DNS}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Roteamento: Alteração de Gateway no DHCP (WS1)}
+
+A topologia da prática exigia que o WS2 assumisse o papel de Roteador. Retornou-se ao console DHCP no WS1 e a Opção 003 (Router) foi modificada: o IP antigo do WS1 foi removido, e o IP interno do WS2 (192.168.135.9) foi adicionado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{preparar a rede para que o novo servidor (WS2) assuma oficialmente o papel de roteador de internet. .png}
+    \caption{o IP antigo do WS1 foi removido}
+    \label{fig:placeholder}
+\end{figure}
+
+No cliente Windows 10, os comandos ipconfig /release e ipconfig /renew foram executados, confirmando que a estação agora tentava sair para a internet através do WS2. Além disso, registrou-se o estado das placas de rede respondendo pelo DHCP com o comando Get-DhcpServerv4Binding no PowerShell do WS1.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/renovando o ip depois de preparar o sw2 como roteador de internet..png}
+    \caption{renovando o ip}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/ws1placa.png}
+    \caption{Placa de rede ativa do WS1}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Instalação e Ativação do NAT no WS2}
+
+Neste momento de transição, os clientes estavam sem acesso à internet, pois o WS2 recebia o tráfego, mas não o traduzia. Para habilitar o NAT, instalou-se a função Remote Access no WS2, ativando especificamente o serviço de Routing (Roteamento).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-23 20-47-58.png}
+    \caption{Select role services}
+    \label{fig:placeholder}
+\end{figure}
+
+Através da console Routing and Remote Access, o servidor foi habilitado com uma configuração customizada (Custom Configuration), selecionando apenas a opção NAT.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-23 21-15-18.png}
+    \caption{Custom configuration}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-23 21-15-41.png}
+    \caption{NAT}
+    \label{fig:placeholder}
+\end{figure}
+
+As interfaces de rede foram mapeadas no serviço NAT. A placa externa (Ethernet0) foi adicionada como Interface Pública conectada à Internet, ativando a opção Enable NAT on this interface. A placa interna (Ethernet1) ficou como Interface Privada. Como validação, a console passou a exibir a contagem de pacotes traduzidos fluindo entre a LAN e a WAN, devolvendo o acesso à internet para toda a rede através do novo servidor.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-23 21-18-37.png}
+    \caption{Network Address Translation Properties}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-23 21-20-02.png}
+    \caption{Routing and Remote Access}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividad4/Captura de tela de 2026-05-23 21-22-55.png}
+    \caption{Teste Final}
+    \label{fig:placeholder}
+\end{figure}
+
+\clearpage
+
+\section{Implementação de Active Directory com Samba 4}
+
+A prática teve como objetivo implementar um serviço de diretório em um ambiente Linux (Debian), utilizando o Samba 4 como Controlador de Domínio (AD DC). A proposta foi reproduzir uma arquitetura, onde os serviços de autenticação (Kerberos), autorização (LDAP) e resolução de nomes (DNS) são gerenciados pelo Linux, mas podendo ser administrados por meio de estações Windows.
+
+\subsection{Preparação do Ambiente e Configuração de Rede (Debian)}
+
+Para que um servidor atue como Controlador de Domínio, é necessário que ele possua uma identidade de rede e um endereço IP estático, pois ele será a âncora de DNS da rede.
+
+A máquina virtual Debian foi provisionada com duas interfaces de rede: uma em modo Bridge, para acesso à internet, e outra em modo Host-only, utilizada para a rede local. O primeiro passo foi definir o hostname do servidor por meio do comando \texttt{hostnamectl set-hostname dc1}. Em seguida, o arquivo \texttt{/etc/network/interfaces} foi editado para configurar o IP estático da interface da rede local (Host-only), garantindo que o servidor permanecesse fixo no endereço definido para a LAN, como no exemplo 192.168.0.1/24.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 19-53-22.png}
+    \caption{arquivo /etc/network/interfaces com o IP estático configurado}
+    \label{fig:placeholder}
+\end{figure}
+
+Após a configuração do IP e o reinício do serviço de rede com \texttt{systemctl restart networking.service}, o arquivo de resolução de nomes local (\texttt{/etc/hosts}) também foi editado. Nessa etapa, foi adicionado o mapeamento do FQDN (Fully Qualified Domain Name) do servidor para o IP estático (\texttt{192.168.0.1 redes.lab dc1}). Este passo importa muito na infraestrutura Samba, pois impede que o servidor tente resolver o próprio nome de domínio utilizando o endereço de loopback, o que causaria falhas no DNS do Active Directory.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 20-08-16.png}
+    \caption{/etc/hosts}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Instalação de Dependências e Pacotes}
+
+Com a base da rede pronta, os repositórios foram atualizados utilizando o comando \texttt{apt update}, e em seguida foram instalados os pacotes base do Samba 4 e seus serviços integrados (\texttt{samba}, \texttt{krb5-user}, \texttt{winbind}, \texttt{smbclient} e \texttt{dnsutils}).
+
+Durante a instalação dos pacotes, o assistente de configuração do Kerberos (\texttt{krb5-config}) foi executado de forma interativa no terminal. O Kerberos é o principal responsável pela autenticação no Active Directory. Durante essa etapa, foi configurado o Realm padrão em letras maiúsculas (\texttt{REDES.LAB}), além da definição dos servidores administrativos do Kerberos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Captura de tela de 2026-05-19 20-15-58.png}
+    \caption{Configurando Autenticação via Kerberos}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Captura de tela de 2026-05-19 20-21-01.png}
+    \caption{Servidores Kerberos}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 20-21-17.png}
+    \caption{Configurando Autenticação via Kerberos}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Isolamento de Serviços e Provisionamento do Domínio}
+
+O Samba 4 operando como Active Directory Domain Controller possui uma arquitetura diferente do Samba operando apenas como servidor de arquivos. Em modo AD DC, o Samba utiliza um único daemon unificado (\texttt{samba-ad-dc}) em vez dos serviços tradicionais separados (\texttt{smbd}, \texttt{nmbd}, \texttt{winbind}). 
+
+Por isso, para evitar conflitos, o arquivo \texttt{smb.conf} original (focado em compartilhamento) foi renomeado para backup. Em seguida, os serviços antigos do Samba foram parados e "mascarados" (\texttt{systemctl mask smbd.service nmbd.service winbind.service}), o que cria um link simbólico para \texttt{/dev/null} impedindo que eles sejam iniciados acidentalmente.
+
+O domínio foi provisionado utilizando o comando de administração do Samba: 
+\texttt{samba-tool domain provision --use-rfc2307 --interactive}
+
+O parâmetro \texttt{--use-rfc2307} estende o esquema (schema) do Active Directory para suportar atributos Unix (como UIDs e GIDs nativos), facilitando a futura integração de clientes Linux no mesmo domínio. Durante o modo interativo, foi definido o DNS e criada a senha do Administrador do domínio.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 20-34-38.png}
+    \caption{Comandos}
+    \label{fig:placeholder}
+\end{figure}
+
+A saída do processo confirmou a criação das partições do banco de dados, a definição das políticas de segurança, do SID do domínio e do arquivo \texttt{smb.conf} gerado automaticamente pelo provisionamento.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 20-36-05.png}
+    \caption{provisionamento}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Integração de DNS, Kerberos e Ativação do AD DC}
+
+O provisionamento do Samba cria automaticamente uma configuração otimizada do Kerberos para o novo domínio dentro do seu diretório privado. Para que o sistema operacional Linux passe a utilizar essa configuração nativamente, o arquivo foi copiado para o diretório de sistema (\texttt{cp /var/lib/samba/private/krb5.conf /etc/krb5.conf}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Captura de tela de 2026-05-19 20-58-51.png}
+    \caption{/etc/krb5.conf com as definições}
+    \label{fig:placeholder}
+\end{figure}
+
+Para o Active Directory funcionar, o servidor deve utilizar o próprio serviço de DNS interno para resolução de nomes. O arquivo \texttt{/etc/resolv.conf} foi alterado para apontar para \texttt{127.0.0.1} (localhost) e protegido contra alterações externas utilizando o comando \texttt{chattr +i}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.25\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 20-42-01.png}
+    \caption{/etc/resolv.conf com o nameserver 127.0.0.1}
+    \label{fig:placeholder}
+\end{figure}
+
+O serviço central unificado foi desmascarado, habilitado para iniciar junto com o sistema e ativado utilizando os comandos \texttt{systemctl unmask samba-ad-dc}, \texttt{enable} e \texttt{start}. O status do serviço confirmou que o Samba estava ativo e executando internamente os processos de RPC, KDC e LDAP.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 20-44-05.png}
+    \caption{systemctl status samba-ad-dc com a mensagem verde "active (running)"}
+    \label{fig:placeholder}
+\end{figure}
+
+Testes foram realizados diretamente no console Linux.
+
+No DNS, o comando \texttt{getent hosts dc1.redes.lab} resolveu o IP do servidor, validando o registro DNS do Controlador de Domínio. Em relação ao Kerberos, o comando \texttt{kinit administrator} gerou com sucesso o ticket de concessão (TGT), posteriormente validado através do comando \texttt{klist}. Já no LDAP, as consultas aos registros SRV utilizando o comando \texttt{host -t SRV \_ldap.\_tcp.redes.lab} responderam corretamente.
+
+Em relação aos compartilhamentos, o comando \verb|smbclient -L localhost -U%| exibiu os compartilhamentos \texttt{netlogon} e \texttt{sysvol}, diretórios fundamentais criados durante o provisionamento do Active Directory para a distribuição de Políticas de Grupo (GPOs) e scripts de logon.
+
+\subsection{Configuração de Roteamento e NAT (Compartilhamento de Internet)}
+
+Como a topologia exigia que a máquina cliente Windows estivesse em uma rede isolada (Host-only), foi necessário configurar o servidor Debian para atuar também como roteador. Isso garantiu que os clientes da rede local tivessem acesso à internet, requisito essencial para o download das ferramentas de administração RSAT.
+
+Inicialmente, o recurso de repasse de pacotes (IP Forwarding) foi habilitado no kernel Linux, inserindo o valor 1 no respectivo arquivo de controle da pilha TCP/IP através do comando:
+
+\verb|echo 1 > /proc/sys/net/ipv4/ip_forward|
+
+Em seguida, o utilitário \texttt{iptables} foi utilizado para criar as regras de firewall e realizar a tradução de endereços (NAT). A interface externa, conectada à internet, foi configurada para mascarar o tráfego de saída utilizando a regra \texttt{-j MASQUERADE}. Também foram adicionadas regras à chain \texttt{FORWARD}, permitindo o fluxo seguro de pacotes entre a interface da rede local e a interface externa.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 21-18-42.png}
+    \caption{Mostrando a execução dos comandos iptables}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsubsection{Ingressando o Cliente Windows e Gerenciamento RSAT}
+
+Com o domínio redes.lab totalmente operacional e validado no servidor Linux, na etapa real foi feita uma simulação de um ambiente cliente/servidor utilizando uma máquina com Windows 10.
+
+Inicialmente, a interface de rede do Windows 10 foi configurada para utilizar, de forma estática, o servidor DNS primário apontando para o IP do servidor Debian (\texttt{192.168.0.1}). Essa configuração permitiu que a máquina Windows localizasse corretamente o Controlador de Domínio Samba na rede. Em seguida, a estação foi ingressada com sucesso no domínio.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 21-22-25.png}
+    \caption{Tela do Windows 10 mostrando "Bem-vindo ao domínio REDES.LAB"}
+    \label{fig:placeholder}
+\end{figure}
+
+Para demonstrar que o Samba 4 emula com perfeição as APIs do Active Directory da Microsoft, o RSAT (Remote Server Administration Tools) foi instalado no Windows 10. Através das ferramentas gráficas da própria Microsoft instaladas no cliente, foi possível conectar e administrar o servidor Linux remotamente.
+
+O console de Gerenciamento de Política de Grupo (\texttt{gpmc.msc}) pôde ser aberto no Windows 10, exibindo o status da infraestrutura da floresta redes.lab gerenciada pelo nosso servidor Debian (\texttt{dc1.redes.lab}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 21-38-54.png}
+    \caption{Instalando recurso}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 21-46-17.png}
+    \caption{Instalando recurso politica de grupo}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 21-49-08.png}
+    \caption{Gerenciamento de Política de Grupo}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-19 21-43-02.png}
+    \caption{Computadores e usuários}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Gerenciamento de Usuários e Validação de Serviços (Portas)}
+
+Como teste final foi feita a criação de contas de usuário (via Windows e Linux) e validação de serviços.
+
+\textbf{1. Gerenciamento de Usuários via Windows (RSAT):} Com a ferramenta instalada, o console "Usuários e Computadores do Active Directory" (\texttt{dsa.msc}) foi aberto para criar o primeiro usuário de teste. Esse teste comprovou que o cliente Windows consegue gerenciar o banco de dados LDAP do Samba (no Linux).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-27 18-55-05.png}
+    \caption{dsa.msc com um novo usuário criado}
+    \label{fig:placeholder}
+\end{figure}
+
+\textbf{2. Gerenciamento de Usuários pelo Linux (samba-tool):} O segundo método testado foi a criação de usuários diretamente pelo terminal do servidor Linux, utilizando o utilitário do Samba. O seguinte comando foi executado para criar um novo usuário no domínio: \texttt{samba-tool user create nome.sobrenome}
+
+Para validar a criação e o sincronismo perfeito do Active Directory, a lista completa de usuários foi consultada. A listagem confirmou que tanto os usuários criados no Linux quanto os criados via RSAT no Windows constavam nativamente na base: \texttt{samba-tool user list}
+
+Além disso, para inspecionar os detalhes completos e atributos gerados para um usuário específico, utilizou-se o comando de exibição: \texttt{samba-tool user show usuario}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-27 18-59-20.png}
+    \caption{samba-tool user create}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-27 18-59-02.png}
+    \caption{user list e user show}
+    \label{fig:placeholder}
+\end{figure}
+
+Para a validação de portas e serviços o seguinte comando foi executado no servidor Debian: \texttt{netstat -an}
+
+O relatório de conexões ativas confirmou que o Samba assumiu com sucesso as portas TCP/UDP, colocando-as no estado de escuta (LISTEN/OUÇA). 
+
+Entre as portas validadas estavam:
+
+\begin{itemize}
+    \item DNS: 53
+    \item Kerberos: 88 
+    \item RPC: 135
+    \item LDAP/LDAPS: 389 e 636
+    \item SMB: 445
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade5/Captura de tela de 2026-05-27 18-58-15.png}
+    \caption{listando as portas ativas}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\clearpage
+\section{Conclusão}
+
+As atividades desenvolvidas neste relatório demonstraram, de forma prática, a importância da administração centralizada em ambientes de rede. O uso do PowerShell facilitou a automação de tarefas no Windows Server, enquanto a implementação do Active Directory com unidades organizacionais e políticas de grupo permitiu organizar usuários, computadores e regras de acesso de maneira eficiente. A adição de um segundo controlador de domínio, juntamente com DHCP e NAT, mostrou a relevância da redundância e da continuidade dos serviços em uma rede corporativa.
+
+A implementação do Samba 4 em Debian reforçou a possibilidade de integração entre Windows e Linux em um mesmo ambiente de diretório, evidenciando que o Active Directory pode ser reproduzido e administrado em diferentes plataformas. Com isso, o relatório confirma que soluções híbridas são viáveis e oferecem flexibilidade, escalabilidade e segurança para a gestão de redes. O conjunto das práticas contribuiu para consolidar conhecimentos essenciais de infraestrutura, serviços de diretório e administração de sistemas em ambientes corporativos.
+
+\end{document}

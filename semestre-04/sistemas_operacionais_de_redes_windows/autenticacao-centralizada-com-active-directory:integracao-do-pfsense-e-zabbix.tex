@@ -1,0 +1,370 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{sbc-template}
+\sloppy
+\overfullrule=0pt
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Configuracao visual padronizada para o codigo
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    commentstyle=\color{teal},
+    tabsize=2,
+    showstringspaces=false
+}
+
+\title{Autenticação Centralizada com Active Directory: Integração do pfSense e Zabbix}
+\author{James José Gonçalves\inst{1}}
+\address{Centro Universitário Senac Pelotas\\
+  R. Gonçalves Chaves, 602 - Centro, Pelotas -- RS\\
+  \email{jamesjoseg@gmail.com}}
+
+\begin{document}
+\raggedbottom % Comando inserido para evitar o esticamento vertical entre os paragrafos
+
+\maketitle
+
+\begin{abstract}
+This report presents the implementation of centralized authentication, access control, and automatic user provisioning mechanisms in a network environment based on Windows Server and Linux, focusing on security, interoperability, and centralized identity management. Initially, the pfSense firewall was integrated with Active Directory using the AAA (Authentication, Authorization, and Accounting) model through NPS and the RADIUS protocol, enabling administrative authentication based on security groups and role-based privileges. Subsequently, user authentication for the Zabbix platform was configured through LDAPS, using digital certificates issued by an Enterprise Certification Authority integrated with the domain, ensuring encrypted communication between the monitoring system and Active Directory. Finally, Just-In-Time (JIT) provisioning was implemented, allowing automatic creation, updating, and deprovisioning of users in Zabbix based on Active Directory groups, eliminating the need for manual account management.
+
+\end{abstract}
+
+\begin{resumo}
+O presente relatório apresenta a implementação de mecanismos de autenticação centralizada, controle de acesso e provisionamento automático de usuários em um ambiente de redes baseado em Windows Server e Linux, com foco em segurança, interoperabilidade e gerenciamento centralizado de identidades. Foi realizada a integração do firewall pfSense ao Active Directory utilizando o modelo AAA (Authentication, Authorization and Accounting), por meio do NPS e do protocolo RADIUS, permitindo autenticação administrativa baseada em grupos e aplicação de privilégios conforme funções específicas. Em seguida, foi configurada a autenticação do Zabbix via LDAPS, utilizando certificados digitais emitidos por uma Autoridade Certificadora integrada ao domínio, garantindo comunicação criptografada entre o sistema de monitoramento e o Active Directory. Por fim, foi implementado o provisionamento JIT (Just-In-Time), permitindo a criação, atualização e desativação automática de usuários no Zabbix a partir dos grupos do Active Directory, eliminando a necessidade de gerenciamento manual de contas. 
+\end{resumo}
+
+\clearpage
+\section{Introdução}
+
+A administração de ambientes de rede corporativos exige mecanismos eficientes de autenticação, autorização e controle de acesso, garantindo que usuários e serviços possam acessar recursos de forma segura e padronizada. Nesse contexto, a centralização do gerenciamento de identidades por meio do Active Directory proporciona maior controle administrativo, aplicação consistente de políticas de segurança e redução dos riscos associados ao uso de contas locais distribuídas em diferentes sistemas. Além disso, a utilização de protocolos seguros, como RADIUS e LDAPS, contribui para a proteção das credenciais e da comunicação entre servidores e aplicações.
+
+Este trabalho teve como objetivo implementar soluções de autenticação centralizada e integração entre plataformas Windows e Linux em diferentes cenários práticos. No primeiro cenário, foi realizada a integração do firewall pfSense com o Active Directory utilizando NPS e RADIUS, permitindo o controle de acesso administrativo baseado em grupos e níveis de privilégio. No segundo cenário, foi configurada a autenticação do sistema de monitoramento Zabbix utilizando LDAPS, com suporte de certificados digitais emitidos por uma infraestrutura de chave pública integrada ao domínio, garantindo comunicação criptografada com o diretório.
+
+Além disso, foi implementado o recurso de provisionamento Just-In-Time (JIT) no Zabbix, permitindo que usuários fossem criados, atualizados e desativados automaticamente a partir das informações e grupos presentes no Active Directory. Dessa forma, foi possível aplicar conceitos de segurança, automação, interoperabilidade e gerenciamento centralizado de identidades em um ambiente laboratorial, demonstrando práticas amplamente utilizadas em infraestruturas corporativas modernas.
+\clearpage
+
+\section{Autenticação pfSense via Active Directory}
+
+Nessa prática foi implementado o modelo de segurança AAA (Autenticação, Autorização e Auditoria), integrando o firewall pfSense ao Active Directory. Utilizando o NPS,foi configurado o RADIUS responsável por centralizar o controle de acesso ao firewall, eliminando a necessidade de contas locais.
+
+\subsection{Preparação do Servidor NPS e Active Directory}
+
+\begin{enumerate}
+
+\item Instalação e Registro do NPS
+
+Após a instalação da função Network Policy and Access Services no Windows Server, o servidor foi registrado no Active Directory, permitindo que o serviço obtivesse as permissões necessárias para consultar credenciais e atributos dos usuários do domínio durante os processos de autenticação e autorização.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/imag1e.png}
+    \caption{Add Roles and Features" com a caixa "Network Policy and Access Services" marcada}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\item Criação do Grupo e Controle de Acesso no AD
+
+Seguindo as boas práticas de gerenciamento de permissões, o acesso não foi concedido diretamente aos usuários, mas por meio de grupos de segurança. No Active Directory Users and Computers, foi criado o grupo global PFSENSE-ADMINS, e os membros da equipe de TI foram adicionados a esse grupo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/ssaa.png}
+    \caption{Propriedades do grupo PFSENSE-ADMINS na aba "Members"}
+    \label{fig:placeholder}
+\end{figure}
+
+\item Cadastro do Cliente RADIUS
+
+Para que o NPS pudesse aceitar requisições de autenticação vindas do firewall, o pfSense foi cadastrado como um cliente RADIUS. Foi definido o endereço IP do firewall e configurada uma senha de segurança para criptografar a comunicação entre os servidores
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/wwqe.png}
+    \caption{New RADIUS Client}
+    \label{fig:placeholder}
+\end{figure}
+
+\item Criação da Política de Rede (Network Policy) e Atributo Class
+
+A autorização dos usuários foi implementada por meio de uma Política de Rede no servidor NPS. Como critério de acesso, definiu-se que o usuário deveria pertencer ao grupo \verb|REDES\PFSENSE-ADMINS|. Além disso, o método de autenticação configurado foi o MS-CHAP-v2.
+
+Um dos principais elementos da integração foi a configuração do atributo Standard RADIUS: Class. Esse atributo foi definido para retornar a string PFSENSE-ADMINS sempre que a autenticação fosse realizada com sucesso. Dessa forma, o pfSense utiliza essa informação para identificar o grupo ao qual o usuário pertence e aplicar os privilégios administrativos correspondentes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/wdaad.png}
+    \caption{Atributo Class preenchido com a string PFSENSE-ADMINS}
+    \label{fig:placeholder}
+\end{figure}
+\end{enumerate}
+
+\subsection{Configuração do firewall pfSense}
+\begin{enumerate}
+
+\item[Servidor de Autenticação]
+
+Na interface web do pfSense, o servidor Windows foi declarado em System > User Manager > Authentication Servers. Os parâmetros incluíram o IP do servidor, a porta de autenticação (1812), o protocolo MS-CHAPv2 e a mesma chave secreta definida no Windows.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/sdad.png}
+    \caption{Authentication Servers 1}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/asas.png}
+    \caption{Authentication Servers 2}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\item Mapeamento de Grupo Remoto
+
+Para que o pfSense soubesse como tratar a informação retornada pelo servidor RADIUS, foi necessário criar um grupo no próprio firewall. O ponto mais importante dessa configuração foi definir o escopo do grupo como Remote e utilizar exatamente o nome PFSENSE-ADMINS, correspondente ao valor configurado no atributo Class do servidor NPS.
+
+Dessa forma, quando o servidor RADIUS retornava a string PFSENSE-ADMINS após a autenticação do usuário, o pfSense conseguia associar esse usuário ao grupo remoto correspondente. A esse grupo foi atribuído o privilégio WebCfg - All Pages, concedendo acesso administrativo completo à interface web do firewall.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/imasaassge.png}
+    \caption{configuração do grupo no pfSense}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagsaase.png}
+    \caption{Privileges}
+    \label{fig:placeholder}
+\end{figure}
+\end{enumerate}
+
+\subsection{Validação da Autenticação Administrativa}
+
+A comunicação entre o pfSense e o servidor RADIUS foi validada utilizando a ferramenta Diagnostics > Authentication do próprio firewall. O teste realizado com uma conta do Active Directory foi concluído com sucesso, confirmando a autenticação do usuário e o recebimento das informações do grupo remoto.
+
+Como validação adicional, foi efetuado o acesso à interface web do pfSense utilizando a mesma conta do Active Directory. O login foi realizado com sucesso e o usuário recebeu acesso ao Dashboard, conforme as permissões atribuídas ao grupo remoto durante os testes, comprovando o correto funcionamento da integração entre Active Directory, NPS/RADIUS e pfSense.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/1221d.png}
+    \caption{User suporte.n2 authenticated successfully}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/saas.png}
+    \caption{Dashboard do pfSense}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\subsection{Etapa Final: Controle de Acesso Baseado em Função e Múltiplas Classes}
+
+Para comprovar a flexibilidade da arquitetura, foi implementado um cenário de segmentação de privilégios para um time de Auditoria. No Active Directory, foi criado o grupo PFSENSE-AUDITORES, e o usuário joao.auditor foi adicionado como membro. No NPS, foi criada uma nova política de rede chamada Acesso pfsense auditores, direcionando a validação para esse grupo e retornando o atributo Class com o valor PFSENSE-AUDITORES. No pfSense, foi criado um grupo remoto correspondente no firewall, porém com privilégios mais restritos, limitados ao acesso de leitura do Dashboard, como WebCfg - Dashboard (all).
+
+A validação dessa configuração mostrou que a separação de permissões funcionou corretamente. O usuário joao.auditor conseguiu realizar o login validado pelo RADIUS, e o pfSense ocultou automaticamente os menus de administração da interface, como Firewall, Interfaces e VPN, demonstrando a aplicação do princípio do menor privilégio. Além disso, foi possível verificar nos logs do sistema operacional as conexões autenticadas com sucesso através do servidor WINDOWS-NPS.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagqwc3e.png}
+    \caption{adição dos privilégios}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/qwqw.png}
+    \caption{Diagnostics confirmado}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atividade6/qwfqwfq.png}
+    \caption{Dashboard conectado com o joao.auditor}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\section{Zabbix autenticando usuários do AD via LDAPS}
+
+\subsection{Preparação do AD e Contas}
+
+O primeiro passo consistiu na criação das identidades necessárias no diretório. Foi criada uma conta de serviço nomeada zabbix, que atua como o elo de comunicação, tendo apenas permissões de leitura (consulta) no AD. Em seguida, foi criado o usuário suporte.n3, representando o colaborador que fará o login na interface web do sistema de monitoramento.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/usuário zabbix e o usuário suporte.n3 criados na Unidade Organizacional.png}
+    \caption{usuário zabbix e o usuário suporte.n3}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Implementação da Autoridade de Certificação (AD CS)}
+
+Para que o protocolo (LDAPS) funcione, o Controlador de Domínio precisa apresentar um certificado digital. Foi instalada a função Active Directory Certificate Services (AD CS). O servidor foi então configurado como uma Autoridade de Certificação Corporativa Raiz (Enterprise Root CA). Sendo um ambiente integrado ao domínio, o AD CS gerou automaticamente o seu próprio certificado de "Cartório" e também emitiu um certificado de Autenticação de Servidor para o Controlador de Domínio.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/image.png}
+    \caption{Installation AD CS succeeded}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/SASA.png}
+    \caption{Configuration succeeded}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Exportação do Certificado e Confiança no Zabbix}
+
+O servidor Zabbix (Linux) não confia nativamente no Windows Server. Para resolver isso, acessei o cofre de certificados do computador local (executar: certlm.msc) e exportei a chave pública da Autoridade de Certificação no formato exigido por sistemas Linux: Base-64 encoded X.509 (.CER).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/asdda.png}
+    \caption{Exportando o certificado}
+    \label{fig:placeholder}
+\end{figure}
+
+Com o arquivo exportado (nomeado redes-CA.cer), a transferência para o appliance Linux do Zabbix foi realizada via linha de comando utilizando o protocolo scp através do PowerShell.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/SASAS.png}
+    \caption{Transferência ok}
+    \label{fig:placeholder}
+\end{figure}
+
+Dentro do terminal Linux do Zabbix, o comando update-ca-trust foi executado para forçar a leitura do novo arquivo. A importação foi confirmada com sucesso pelo comando trust list | grep -i redes, garantindo a relação de confiança. Também foi adicionado um mapeamento no arquivo /etc/hosts para garantir que o Zabbix conseguisse resolver o nome exato ques está no certificado do Windows Server.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/23231.png}
+    \caption{comando trust list retornando a label}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/323321.png}
+    \caption{mapeamento no arquivo /etc/hosts}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Configuração do LDAPS no Zabbix Frontend}
+
+Com o túnel de criptografia garantido entre os dois sistemas, a configuração final foi realizada na interface web do Zabbix, na aba Authentication -> LDAP Settings. Foi feito a declaração do host no formato ldaps://srv01.redes.local exigindo a porta 636, a definição da Base DN do domínio, e o mapeamento da conta de serviço zabbix@redes.local para a execução dos binds. A comunicação foi imediatamente atestada utilizando o botão "Test" da interface.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/ssss1112.png}
+    \caption{Login successful}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Criação de Grupos e Usuários no Zabbix}
+
+Foi criado um User group nomeado AD, com a opção Frontend access definida como LDAP, e com permissões de leitura. Logo depois, o usuário suporte.n3 foi cadastrado no Zabbix de forma idêntica ao login (sAMAccountName) presente no Windows Server.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/sdadw.png}
+    \caption{Criação do User group}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{template-latex//atv6/dsdwdzx2.png}
+    \caption{usuário suporte.n3 associado ao grupo interno LDAP}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\section{Ativando o Provisionamento JIT (Just-In-Time)}
+
+Para otimizar a administração de acessos e dispensar a criação manual de contas, foi configurado o provisionamento JIT (Just-In-Time). Com essa tecnologia, o Zabbix passa a ler os atributos do Active Directory e cria, atualiza ou desativa os usuários de forma automática no momento do login.
+
+Na prática, isso significa que a gestão passou a ser focada nos grupos: basta criar os grupos de segurança no Active Directory (como grupozabbix-admin ou grupozabbix-user) e adicionar os colaboradores a eles. A partir do mapeamento configurado, qualquer usuário que pertença a esses grupos autorizados pode simplesmente abrir o navegador e fazer o login. O próprio Zabbix se encarrega de criar a conta internamente na mesma hora e já aplicar os níveis de privilégio corretos (como Super Admin ou User), eliminando totalmente a necessidade de criar os usuários um a um manualmente na interface da ferramenta.
+
+\subsection{Preparação de Grupos no AD e no Zabbix}
+O primeiro passo foi estabelecer a base de autorização. No Active Directory, foram criados os grupos de segurança (ex: grupozabbix-admin, grupozabbix-user) e os usuários de teste foram adicionados a eles como membros. Em contrapartida, no Zabbix, foram criados os User Groups correspondentes (ZBX-ADMINS e ZBX-USERS) com as devidas permissões de leitura/escrita aplicadas. Também foi criado o grupo obrigatório Disabled (sem acesso ao frontend), que atua como o repositório para contas desativadas ou removidas do AD.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//atv6/dssds.png}
+    \caption{ctive Directory com os grupos grupozabbix-admin, guest e user criados}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//atv6/dsddd.png}
+    \caption{User groups do Zabbix com os grupos ZBX-ADMINS, ZBX-USERS e Disabled criados.}
+    \label{fig:placeholder}
+\end{figure}
+
+\subparagraph{Configuração Global do JIT e Mapeamento LDAP}
+A ativação do recurso exigiu alterações nas configurações globais de autenticação do Zabbix. A opção "Enable JIT provisioning" foi marcada e, na aba principal de Autenticação, o campo Deprovisioned users group foi preenchido com o grupo Disabled.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//atv6/DSDSDSD.png}
+    \caption{aba Authentication com "Default authentication" em LDAP e o "Deprovisioned users group" apontando para o Disabled.}
+    \label{fig:placeholder}
+\end{figure}
+
+No coração da integração, o Servidor LDAP foi editado para compreender os atributos da Microsoft. O Group configuration foi definido como memberOf, buscando o nome do grupo pelo atributo CN, e puxando o nome e sobrenome do usuário pelos atributos givenName e sn. Por fim, foi criado o mapeamento de privilégios (User group mapping). A regra configurada estabelece que qualquer conta que pertença ao grupo LDAP grupozabbix-admin no Windows será automaticamente colocada no grupo ZBX-ADMINS do Zabbix, recebendo a função de Super admin role.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//atividade6/DSDDVVD.png}
+    \caption{tela "Advanced configuration" com os atributos memberOf}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//atividade6/DSVBF4.png}
+    \caption{"User group mapping" amarrando o grupozabbix-admin ao ZBX-ADMINS.}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Teste Final e Validação}
+Com o motor JIT configurado e o LDAP definido como a autenticação padrão, o usuário criado manualmente na atividade anterior foi excluído. Ao realizar o logon na tela inicial utilizando apenas as credenciais do Active Directory, o Zabbix comunicou-se via LDAPS, validou o grupo do colaborador e provisionou a conta internamente de forma automática, aplicando a hierarquia de Super Administrador conforme a política estabelecida.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{template-latex//atividade6/DSSCVSV.png}
+    \caption{usuários logados}
+    \label{fig:placeholder}
+\end{figure}
+
+\clearpage
+\section{Conclusão}
+O desenvolvimento das atividades foi dividido em três etapas principais: integração do pfSense com o Active Directory via RADIUS, configuração do Zabbix com autenticação segura via LDAPS e implementação do provisionamento automático Just-In-Time (JIT).
+
+Na primeira etapa, foi implementado o modelo AAA (Authentication, Authorization and Accounting) utilizando o servidor NPS do Windows Server integrado ao Active Directory. O firewall pfSense foi configurado como cliente RADIUS, permitindo autenticação administrativa centralizada baseada em grupos de segurança do domínio. Foram criadas políticas de rede no NPS para validar usuários pertencentes a grupos específicos e retornar atributos RADIUS responsáveis pelo mapeamento de permissões dentro do pfSense. Também foi realizado o controle de acesso baseado em função, permitindo a separação de privilégios administrativos e de auditoria conforme o princípio do menor privilégio.
+
+Na segunda etapa, foi configurada a autenticação do Zabbix utilizando o protocolo LDAPS. Para isso, foi implantada uma Autoridade Certificadora Corporativa (AD CS) integrada ao Active Directory, responsável pela emissão de certificados digitais utilizados na criptografia das conexões LDAP. O certificado da autoridade certificadora foi exportado e importado no servidor Linux do Zabbix, estabelecendo uma relação de confiança entre os sistemas. Após isso, foram configurados os parâmetros LDAP na interface do Zabbix, permitindo autenticação segura dos usuários do domínio.
+
+Por fim, foi implementado o provisionamento JIT (Just-In-Time), permitindo que o próprio Zabbix criasse e gerenciasse automaticamente os usuários durante o processo de login. Foram criados grupos de segurança no Active Directory e grupos correspondentes no Zabbix, possibilitando o mapeamento automático de permissões e funções administrativas. Com essa configuração, usuários pertencentes aos grupos autorizados passaram a ter suas contas provisionadas automaticamente no momento da autenticação, recebendo privilégios conforme as políticas definidas. Esse mecanismo eliminou a necessidade de criação manual de contas, simplificando o gerenciamento de acessos e aumentando a eficiência administrativa do ambiente.
+
+\end{document}
