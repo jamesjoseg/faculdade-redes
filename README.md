@@ -14,7 +14,7 @@ Foco em redes locais e administração de sistemas operacionais.
 - **Sistemas Operacionais de Redes Linux:** Administração de servidores, gestão de processos e automação de tarefas.
 
 ### [3º Semestre](./semestre-03/)
-Evolução para roteamento avançado e serviços de infraestrutura.
+Evolução para roteamento e serviços de rede.
 - **Laboratório de Protocolos de Roteamento:** Roteamento IP (RIPv2, EIGRP, OSPF) e interconexão de Sistemas Autônomos (AS) com BGP.
 - **Protocolos de Roteamento:** Análise das camadas de Rede e Transporte, IPv6, fragmentação e NAT.
 - **Serviços de Redes:** Implantação de DNS, DHCP e SSH em distribuições Debian e CentOS.
